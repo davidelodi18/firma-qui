@@ -263,9 +263,9 @@ function errore(e) {
 const prova = f => async (...a) => { try { return await f(...a); } catch (e) { errore(e); } };
 
 const caricati = {};
-function libreria(url) {
+function libreria(url, integrita) {
   return caricati[url] ||= new Promise((ok, no) => {
-    const s = el("script", { src: url });
+    const s = el("script", { src: url, integrity: integrita, crossorigin: integrita ? "anonymous" : null });
     s.onload = ok;
     s.onerror = () => { delete caricati[url]; s.remove(); no(new Avviso("Non riesco a scaricare un componente. Controlla la connessione e riprova.")); };
     document.head.append(s);
@@ -455,7 +455,8 @@ async function apriPdf(byte, nome) {
 }
 /* Porta qualsiasi file a un PDF con pagine diritte e origine a zero; restituisce anche i campi già presenti */
 async function importaDocumento(file) {
-  if (/\.docx?$/i.test(file.name)) throw new Avviso("I file Word non si possono ancora aprire. In Word usa Salva con nome, PDF, e carica quello.");
+  if (/\.doc$/i.test(file.name)) throw new Avviso("Questo è un Word di vecchio formato (.doc). Aprilo in Word, salvalo come .docx e riprova.");
+  if (/\.docx$/i.test(file.name)) { messaggio("Converto il documento Word"); const r = await docxInPdf(await file.arrayBuffer()); return { byte: r.byte, campi: r.campi, cerca: true }; }
   if (/^image\//.test(file.type)) { const p = await PDFDocument.create(); await immagineInPdf(p, file); return { byte: await p.save(), campi: [] }; }
   const orig = await file.arrayBuffer(), pdf = await apriPdf(orig, file.name);
   let campi = [], toccato = false; const pagine = pdf.getPages();
@@ -820,6 +821,256 @@ async function completaDati(d) {
   const r = await finestra("Completa i tuoi dati", el("div", { class: "pila" }, cs.map(c => el("label", { class: "c" }, nomeCampo(c) + (c.obbligatorio ? "" : " (facoltativo)"), inp[kv(c)] = el("input", { type: "text", value: d.valori[kv(c)] || "", class: c.obbligatorio && !d.valori[kv(c)] ? "manca" : "" })))), [{ t: "Più tardi", v: null }, { t: "Inserisci nel documento", c: "p", v: true }]);
   if (r) { for (const v in inp) d.valori[v] = inp[v].value.trim(); d.ridisegna?.(); }
 }
+/* ===== 4c. Conversioni tra Word e PDF, tutte sul dispositivo ===== */
+const JS = "https://cdn.jsdelivr.net/npm/", CONV = {
+  docx: [JS + "docx-preview@0.3.7/dist/docx-preview.min.js", "sha384-Fw+ZM2MtvxCe867uRzZY5GtGP+gs0NLvrlJS768RZWuKhOHMN4Fln3i3gMt1NSyQ"],
+  fontkit: [JS + "@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js", "sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn"]
+};
+const urlFont = (f, peso, corsivo) => JS + "@fontsource/" + f + "@5/files/" + f + "-latin-" + peso + "-" + (corsivo ? "italic" : "normal") + ".woff";
+/* Ogni carattere di Word viene ricondotto a uno con le stesse larghezze, così le righe vanno a capo negli stessi punti */
+function famiglia(n) {
+  n = n.toLowerCase().replace(/["']/g, "").trim();
+  if (/calibri|carlito|aptos|candara|corbel|segoe/.test(n)) return "carlito";
+  if (/times|cambria|georgia|garamond|palatino|antiqua|century|tinos|serif$/.test(n) && !/sans/.test(n)) return "tinos";
+  if (/courier|consolas|mono|cousine/.test(n)) return "cousine";
+  return "arimo";
+}
+const SIMBOLI = { "\uf0b7": "•", "\uf0a7": "•", "\uf076": "•", "\uf0d8": "›", "\uf0e0": "→", "\uf0a8": "☐", "\uf06f": "☐", "\uf071": "☐", "\uf072": "☐", "\uf0fe": "☑", "\uf0fc": "✓", "▪": "•", "■": "•", "●": "•" };
+const traduci = t => t.replace(/[\uf000-\uf0ff▪●]/g, c => SIMBOLI[c] || "•");
+
+/* Numeri di pagina: Word salva solo l'ultimo valore visto, li sostituisco con segnaposto da riempire alla fine */
+async function preparaDocx(byte) {
+  await libreria(CDN.zip); let z; try { z = await JSZip.loadAsync(byte); if (!z.file("word/document.xml")) throw 0; } catch (e) { throw new Avviso("Questo file Word non si apre. Se è un vecchio .doc o è protetto da password, salvalo di nuovo come .docx."); }
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", nomi = new Set(["Times New Roman", "Arial", "Calibri"]);
+  for (const f of Object.keys(z.files)) {
+    if (!/^word\/([a-z]+\d*|theme\/theme\d+)\.xml$/i.test(f)) continue; const t = await z.file(f).async("string");
+    for (const m of t.matchAll(/(?:w:ascii|w:hAnsi|w:cs|typeface)="([^"+]{2,60})"/g)) nomi.add(m[1].replace(/&amp;/g, "&"));
+    if (!/word\/(header|footer)/.test(f)) continue; const x = new DOMParser().parseFromString(t, "application/xml"); if (x.querySelector("parsererror")) continue;
+    const segno = i => /\bNUMPAGES\b|\bSECTIONPAGES\b/.test(i) ? "‡" : /\bPAGE\b/.test(i) ? "†" : null, metti = (ts, s) => ts.forEach((n, i) => n.textContent = i ? "" : s);
+    for (const n of x.getElementsByTagNameNS(W, "fldSimple")) { const s = segno(n.getAttributeNS(W, "instr") || ""); if (s) metti([...n.getElementsByTagNameNS(W, "t")], s); }
+    for (const p of x.getElementsByTagNameNS(W, "p")) { let fase = 0, ist = "", ts = []; for (const n of p.getElementsByTagName("*")) { if (n.namespaceURI !== W) continue; if (n.localName === "fldChar") { const k = n.getAttributeNS(W, "fldCharType"); if (k === "begin") { fase = 1; ist = ""; ts = []; } else if (k === "separate") fase = 2; else { const s = segno(ist); if (s) metti(ts, s); fase = 0; } } else if (n.localName === "instrText" && fase === 1) ist += n.textContent; else if (n.localName === "t" && fase === 2) ts.push(n); } }
+    z.file(f, new XMLSerializer().serializeToString(x));
+  }
+  await sistemaStili(z, W);
+  return { byte: await z.generateAsync({ type: "uint8array" }), nomi: [...nomi] };
+}
+/* Il visualizzatore applica i valori predefiniti sopra gli stili: li sposto dentro gli stili di base, come fa Word */
+async function sistemaStili(z, W) {
+  const leggi = async f => { const q = z.file(f); if (!q) return null; const x = new DOMParser().parseFromString(await q.async("string"), "application/xml"); return x.querySelector("parsererror") ? null : x; }, figli = (n, l) => [...(n?.children || [])].filter(c => c.localName === l), un = (n, l) => figli(n, l)[0];
+  const S = await leggi("word/styles.xml"), doc = await leggi("word/document.xml"); if (!S || !doc) return; const att = (n, k) => n?.getAttributeNS(W, k), radice = S.documentElement, def = un(radice, "docDefaults");
+  let stili = figli(radice, "style").filter(s => att(s, "type") === "paragraph"); if (!stili.some(s => att(s, "default") === "1")) { const s = S.createElementNS(W, "w:style"); for (const [k, v] of [["type", "paragraph"], ["default", "1"], ["styleId", "Normal"]]) s.setAttributeNS(W, "w:" + k, v); radice.append(s); stili.push(s); }
+  if (def) { for (const [d, t] of [["rPrDefault", "rPr"], ["pPrDefault", "pPr"]]) { const da = un(un(def, d), t); if (!da) continue; for (const s of stili) { if (un(s, "basedOn")) continue; let a = un(s, t); if (!a) { a = S.createElementNS(W, "w:" + t); s.append(a); } for (const c of da.children) { const g = un(a, c.localName); if (!g) a.append(c.cloneNode(true)); else for (const { name, namespaceURI: ns, localName: l, value } of [...c.attributes]) { if (g.hasAttributeNS(ns, l) || (c.localName === "rFonts" && (g.hasAttributeNS(ns, l.replace("Theme", "")) || g.hasAttributeNS(ns, l + "Theme")))) continue; g.setAttributeNS(ns, name, value); } } } da.remove(); } }
+  z.file("word/styles.xml", new XMLSerializer().serializeToString(S));
+  // "Non aggiungere spazio tra paragrafi dello stesso stile"
+  const perId = Object.fromEntries(stili.map(s => [att(s, "styleId"), s])), base = att(stili.find(s => att(s, "default") === "1"), "styleId"), stretto = id => { for (let k = 0; id && k < 12; k++) { const s = perId[id], c = un(un(s, "pPr"), "contextualSpacing"); if (c) return att(c, "val") !== "0"; id = att(un(s, "basedOn"), "val"); } return false; }, stileDi = p => att(un(un(p, "pPr"), "pStyle"), "val") || base, attivo = p => { const c = un(un(p, "pPr"), "contextualSpacing"); return c ? att(c, "val") !== "0" : stretto(stileDi(p)); }; let mosso = false;
+  for (const p of doc.getElementsByTagNameNS(W, "p")) { const q = p.nextElementSibling; if (q?.localName !== "p" || stileDi(p) !== stileDi(q)) continue; for (const [n, k] of [[p, "after"], [q, "before"]]) { if (!attivo(n)) continue; let pp = un(n, "pPr"); if (!pp) { pp = doc.createElementNS(W, "w:pPr"); n.prepend(pp); } let sp = un(pp, "spacing"); if (!sp) { sp = doc.createElementNS(W, "w:spacing"); pp.append(sp); } sp.setAttributeNS(W, "w:" + k, "0"); mosso = true; } }
+  if (mosso) z.file("word/document.xml", new XMLSerializer().serializeToString(doc));
+}
+/* In Word l'interlinea 1,15 moltiplica l'altezza naturale del carattere, nel browser solo la sua dimensione */
+function interlinea(D) {
+  const V = D.defaultView, giro = v => /^[\d.]+$/.test(v) ? "calc(" + v + " * var(--lh,1.15))" : v;
+  for (const s of D.styleSheets) { let r; try { r = s.cssRules; } catch (e) { continue; } for (const x of r) if (x.style?.lineHeight) x.style.lineHeight = giro(x.style.lineHeight); }
+  for (const p of D.querySelectorAll("p")) { if (p.style.lineHeight) p.style.lineHeight = giro(p.style.lineHeight); const t = [...p.querySelectorAll("span")].find(s => s.textContent.trim()) || p; p.style.setProperty("--lh", { carlito: 1.2207, arimo: 1.149, tinos: 1.149, cousine: 1.133 }[famiglia(V.getComputedStyle(t).fontFamily.split(",")[0])]); }
+}
+/* Una tabulazione con puntini più lunga della riga non deve andare a capo */
+function sistemaTab(D) {
+  for (const t of D.querySelectorAll(".docx-tab-stop")) { const p = t.closest("p"); if (!p) continue; const V = D.defaultView, want = parseFloat(t.style.wordSpacing); if (!want) continue; t.style.display = "inline-block"; t.style.wordSpacing = "0"; t.style.overflow = "hidden"; t.style.width = "0"; const r = t.getBoundingClientRect(), dx = p.getBoundingClientRect().right - (parseFloat(V.getComputedStyle(p).paddingRight) || 0), posto = dx - r.left - 1; t.style.width = Math.max(2, Math.min(want * 96 / 72, posto > 8 ? posto : 8)) + "px"; t.style.verticalAlign = "bottom"; }
+}
+async function docxInPdf(byte) {
+  const src = await preparaDocx(byte); await Promise.all([libreria(...CONV.docx), libreria(...CONV.fontkit)]);
+  const q = el("iframe", { title: "Conversione", "aria-hidden": "true", tabindex: "-1", style: { position: "fixed", left: "-20000px", top: "0", width: "1400px", height: "1000px", border: "0" } }); document.body.append(q);
+  try {
+    const D = q.contentDocument, st = D.createElement("style"); D.documentElement.lang = "it";
+    st.textContent = src.nomi.map(n => { const f = famiglia(n), loc = { arimo: ["Arial", "Arial Bold", "Arial Italic", "Arial Bold Italic"], tinos: ["Times New Roman", "Times New Roman Bold", "Times New Roman Italic", "Times New Roman Bold Italic"], cousine: ["Courier New", "Courier New Bold", "Courier New Italic", "Courier New Bold Italic"] }[f];
+      return [[400, 0], [700, 0], [400, 1], [700, 1]].map(([p, c], i) => "@font-face{font-family:" + JSON.stringify(n.replace(/[<>\\]/g, "")) + ";font-weight:" + p + ";font-style:" + (c ? "italic" : "normal") + ";src:" + (loc ? "local('" + loc[i] + "')," : "") + "url(" + urlFont(f, p, c) + ")}").join(""); }).join("") +
+      "*{font-kerning:none!important;font-variant-ligatures:none!important;hyphens:manual!important}body{margin:0;font-family:'Times New Roman'}section.docx{box-shadow:none!important;margin:0!important}.docx-wrapper{padding:0!important;display:block!important;background:none!important}.gia::before{content:none!important}";
+    D.head.append(st); const stili = D.createElement("div"); D.body.append(stili); const corpo = D.createElement("div"); D.body.append(corpo);
+    await docx.renderAsync(src.byte, corpo, stili, { ignoreFonts: true, renderAltChunks: false, ignoreLastRenderedPageBreak: false, useBase64URL: true, experimental: true, renderComments: false });
+    interlinea(D); numeraElenchi(D); await D.fonts.ready; await Promise.all([...D.images].map(i => i.decode().catch(() => {}))); await new Promise(r => setTimeout(r, 750)); await D.fonts.ready; sistemaTab(D);
+    return await disegnaPagine(D);
+  } finally { q.remove(); }
+}
+const romano = n => [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]].reduce((s, [v, l]) => { while (n >= v) { s += l; n -= v; } return s; }, "");
+const formatoNum = (n, f) => /alpha|latin/.test(f) ? (s => /upper/.test(f) ? s.toUpperCase() : s)(String.fromCharCode(97 + (n - 1) % 26).repeat(Math.floor((n - 1) / 26) + 1)) : /roman/.test(f) ? (s => /upper/.test(f) ? s.toUpperCase() : s)(romano(n)) : /leading-zero/.test(f) ? String(n).padStart(2, "0") : String(n);
+function numeraElenchi(D) {
+  const inizio = {}, conta = {}, V = D.defaultView;
+  for (const n of [D.body, ...D.querySelectorAll(".docx-wrapper,.docx-wrapper>*")]) for (const m of V.getComputedStyle(n).counterReset.matchAll(/docx-num-(\d+)-(\d+) (-?\d+)/g)) inizio[m[1] + "-" + m[2]] ??= +m[3];
+  for (const p of D.querySelectorAll('p[class*="docx-num-"]')) {
+    const m = p.className.match(/docx-num-(\d+)-(\d+)/); if (!m) continue; const [, id, l] = m, k = i => id + "-" + i, b = V.getComputedStyle(p, "::before"), c = b.content; if (!c || c === "none" || c === "normal") continue;
+    conta[k(l)] = (conta[k(l)] ?? inizio[k(l)] ?? 0) + 1; for (let i = +l + 1; i < 10; i++) delete conta[k(i)];
+    let t = ""; for (const x of c.matchAll(/"((?:[^"\\]|\\.)*)"|counter\(docx-num-(\d+)-(\d+)(?:,\s*([\w-]+))?\)/g)) t += x[2] ? formatoNum(conta[k(x[3])] ?? (inizio[k(x[3])] ?? 0) + 1, x[4] || "decimal") : x[1].replace(/\\([0-9a-f]{1,6}) ?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
+    const tab = /\t$/.test(t), ps = V.getComputedStyle(p), rientro = parseFloat(ps.textIndent) || 0, s = D.createElement("span"); s.textContent = traduci(t.replace(/\t/g, "")); if (!s.textContent.trim() && !c.includes("counter")) s.textContent = "•";
+    s.style.cssText = "display:inline-block;text-indent:0;white-space:pre;" + (tab ? "padding-right:4px;min-width:" + (rientro < 0 ? -rientro : 24) + "px;box-sizing:border-box;" : ""); for (const a of ["fontWeight", "fontStyle", "fontSize", "color"]) s.style[a] = b[a]; s.style.fontFamily = /symbol|wingdings|courier/i.test(b.fontFamily) ? ps.fontFamily : b.fontFamily;
+    p.classList.add("gia"); p.prepend(s);
+  }
+}
+const coloreCss = c => { const m = c.match(/[\d.]+/g); return m && !(m.length > 3 && +m[3] < .05) ? rgb(m[0] / 255, m[1] / 255, m[2] / 255) : null; };
+async function disegnaPagine(D) {
+  const V = D.defaultView, pdf = await PDFDocument.create(), K = .75, caselle = []; pdf.registerFontkit(fontkit); const cache = {}; let persi = 0;
+  const std = { arimo: ["Helvetica", "HelveticaBold", "HelveticaOblique", "HelveticaBoldOblique"], tinos: ["TimesRoman", "TimesRomanBold", "TimesRomanItalic", "TimesRomanBoldItalic"], cousine: ["Courier", "CourierBold", "CourierOblique", "CourierBoldOblique"] };
+  const font = async (f, b, i) => cache[f + b + i] ||= (async () => {
+    if (f !== "carlito") return { f: await pdf.embedFont(StandardFonts[std[f][(b ? 1 : 0) + (i ? 2 : 0)]]) };
+    const r = await fetch(urlFont(f, b ? 700 : 400, i)); if (!r.ok) throw new Avviso("Non riesco a scaricare i caratteri. Controlla la connessione."); const x = await pdf.embedFont(await r.arrayBuffer(), { subset: true }); return { f: x, set: new Set(x.getCharacterSet()) };
+  })();
+  const SU = { arimo: .905, tinos: .891, cousine: .833, carlito: .952 }, GIU = { arimo: .212, tinos: .216, cousine: .3, carlito: .269 };
+  const raccogli = (radice, y0, x0) => { // tutto ciò che si vede, in punti e con l'origine in alto a sinistra
+    const testi = [], linee = [], fondi = [], figure = [], blocchi = [];
+    const R = r => ({ x: (r.left - x0) * K, y: (r.top - y0) * K, w: r.width * K, h: r.height * K });
+    for (const n of [radice, ...radice.querySelectorAll("*")]) {
+      const c = V.getComputedStyle(n); if (c.display === "none" || c.visibility === "hidden") continue; const nome = n.localName;
+      if (nome === "img") { const r = R(n.getBoundingClientRect()); if (r.w > .5 && r.h > .5) { figure.push({ ...r, n }); blocchi.push([r.y, r.y + r.h]); } continue; }
+      if (nome === "svg" || nome === "math") { if (!n.textContent.trim()) persi++; continue; }
+      if (nome === "tr") { const r = R(n.getBoundingClientRect()); if (r.h < 250) blocchi.push([r.y, r.y + r.h]); }
+      if (n.classList.contains("docx-tab-stop") && /underline/.test(c.textDecorationLine) && /dotted|solid/.test(c.textDecorationStyle)) {
+        const r = R(n.getBoundingClientRect()), f = famiglia(c.fontFamily.split(",")[0]), corpo = parseFloat(c.fontSize) * K, s = c.textDecorationStyle === "dotted" ? "." : "_", largo = (f === "carlito" ? (s === "." ? .252 : .498) : f === "tinos" ? (s === "." ? .25 : .5) : f === "cousine" ? .6 : s === "." ? .278 : .556) * corpo, k = Math.floor((r.w - 1) / largo);
+        if (k > 0) testi.push({ t: s.repeat(k), x: r.x + r.w - k * largo, base: r.y + r.h / 2 + (SU[f] - GIU[f]) / 2 * corpo, corpo, f, b: false, i: false, c: coloreCss(c.color), y: r.y, h: r.h }); continue;
+      }
+      if (["td", "th", "p", "table", "span"].includes(nome)) for (const r0 of nome === "span" ? n.getClientRects() : [n.getBoundingClientRect()]) {
+        const r = R(r0), bg = coloreCss(c.backgroundColor); if (bg && r.w > .5) fondi.push({ ...r, c: bg });
+        for (const [l, a] of [["Top", [r.x, r.y, r.x + r.w, r.y]], ["Bottom", [r.x, r.y + r.h, r.x + r.w, r.y + r.h]], ["Left", [r.x, r.y, r.x, r.y + r.h]], ["Right", [r.x + r.w, r.y, r.x + r.w, r.y + r.h]]]) { const s = c["border" + l + "Style"], w = parseFloat(c["border" + l + "Width"]) * K; if (s !== "none" && s !== "hidden" && w > .05) linee.push({ a, w: Math.max(.4, w), s, c: coloreCss(c["border" + l + "Color"]) || rgb(0, 0, 0) }); }
+      }
+      let deco = null; for (let u = n; u && u !== radice.parentNode && !deco; u = u.parentElement) { const x = V.getComputedStyle(u); if (x.textDecorationLine !== "none") deco = x.textDecorationLine; if (/^(p|td|section)$/.test(u.localName)) break; }
+      for (const tn of n.childNodes) { if (tn.nodeType !== 3 || !tn.data.trim()) continue; const f = famiglia(c.fontFamily.split(",")[0]), corpo = parseFloat(c.fontSize) * K, stile = { corpo, f, b: +c.fontWeight >= 600, i: /italic|oblique/.test(c.fontStyle), c: coloreCss(c.color) || rgb(0, 0, 0), deco }, g = D.createRange(), spaz = parseFloat(c.letterSpacing) || 0; let ult = null;
+        const parola = (a, b) => { g.setStart(tn, a); g.setEnd(tn, b); const rs = [...g.getClientRects()].filter(r => r.width > 0); if (!rs.length) return; if (rs.length > 1 && b - a > 1 && Math.abs(rs[0].top - rs.at(-1).top) > 2) { let i = a; for (let j = a + 1; j <= b; j++) { g.setStart(tn, j - 1); g.setEnd(tn, j); const y = g.getBoundingClientRect().top; g.setStart(tn, i); g.setEnd(tn, i + 1); if (j - 1 > i && Math.abs(g.getBoundingClientRect().top - y) > 2) { parola(i, j - 1); i = j - 1; } } if (i > a) parola(i, b); else pezzo(a, b, rs[0]); return; } pezzo(a, b, rs[0], rs.at(-1)); };
+        const pezzo = (a, b, r1, r2 = r1) => { let t = traduci(tn.data.slice(a, b)); if (c.textTransform === "uppercase" || c.fontVariantCaps === "small-caps") t = t.toUpperCase(); const r = R({ left: r1.left, top: r1.top, width: r2.right - r1.left, height: r1.height }), base = r.y + r.h / 2 + (SU[f] - GIU[f]) / 2 * corpo, spazio = (f === "carlito" ? .226 : f === "tinos" ? .25 : f === "cousine" ? .6 : .278) * corpo;
+          for (const m of tn.data.slice(a, b).matchAll(/[☐□\uf0a8\uf06f\uf071\uf072]/g)) { g.setStart(tn, a + m.index); g.setEnd(tn, a + m.index + 1); const z = R(g.getBoundingClientRect()); testi.push({ casella: true, x: z.x, y: base - corpo * .78, w: corpo * .82, h: corpo * .82, et: etichettaDopo(n, tn, a + m.index) }); }
+          t = t.replace(/[☐□]/g, "\u2003"); if (!t.trim()) return;
+          if (!spaz && ult && ult.a === "" + base.toFixed(1) && Math.abs(r.x - ult.fine - spazio) < .35) { ult.o.t += " " + t; ult.o.w = r.x + r.w - ult.o.x; ult.fine = r.x + r.w; return; }
+          const o = { ...stile, t, x: r.x, w: r.w, y: r.y, h: r.h, base, spaz: spaz * K, da: deco && ult && ult.a === "" + base.toFixed(1) && r.x > ult.fine ? ult.fine : r.x }; testi.push(o); blocchi.push([r.y, r.y + r.h]); ult = { o, a: "" + base.toFixed(1), fine: r.x + r.w }; };
+        for (const m of tn.data.matchAll(/[^\s\u00a0]+/g)) parola(m.index, m.index + m[0].length); }
+    }
+    return { testi, linee, fondi, figure, blocchi };
+  };
+  const fogli = []; // prima impagino, poi disegno: servono i totali per "pagina x di y"
+  for (const s of D.querySelectorAll("section.docx")) {
+    const c = V.getComputedStyle(s), b = s.getBoundingClientRect(), W = b.width * K, H = (parseFloat(c.minHeight) || 1122) * K, sotto = parseFloat(c.paddingBottom) * K, testata = s.querySelector(":scope>header"), piede = s.querySelector(":scope>footer"), corpi = [...s.children].filter(n => n !== testata && n !== piede);
+    const T = testata && raccogli(testata, b.top, b.left), P = piede && raccogli(piede, b.bottom, b.left), O = { testi: [], linee: [], fondi: [], figure: [], blocchi: [] }; for (const n of corpi) { const x = raccogli(n, b.top, b.left); for (const k in O) O[k].push(...x[k]); }
+    let altoPiede = 0; if (piede?.lastElementChild) { // il piè di pagina di Word si misura dal fondo del foglio
+      const dist = Math.max(0, sotto + (parseFloat(V.getComputedStyle(piede).marginBottom) || 0) * K), u = piede.lastElementChild.getBoundingClientRect(), giu = -dist - (u.bottom - b.bottom) * K; altoPiede = dist + (u.bottom - piede.getBoundingClientRect().top) * K; for (const o of P.testi) { o.y += giu; o.base += giu; } for (const o of [...P.fondi, ...P.figure]) o.y += giu; for (const o of P.linee) { o.a[1] += giu; o.a[3] += giu; } }
+    const su = corpi.length ? (corpi[0].getBoundingClientRect().top - b.top) * K : 0, spazio = H - su - Math.max(sotto, piede ? altoPiede + 6 : 0), fine = Math.max(su, ...O.blocchi.map(x => x[1])); let tagli = [[su, Infinity]], stringi = 1;
+    if (fine - su > spazio + 1) { if (fine - su <= spazio * 1.07) stringi = spazio / (fine - su); else { tagli = []; let da = su; while (fine - da > spazio + 1) { let t = da + spazio, m = true; while (m) { m = false; for (const [x, y] of O.blocchi) if (x < t - .3 && y > t + .3 && y - x < spazio) { t = x - .2; m = true; } } if (t < da + 12) t = da + spazio; tagli.push([da, t]); da = t; } tagli.push([da, Infinity]); } }
+    for (const [da, a] of tagli) fogli.push({ W, H, T, P, O, da, a, su, stringi });
+  }
+  if (!fogli.length || !fogli.some(f => f.O.testi.length || f.O.figure.length)) throw new Avviso("Il documento Word è vuoto o contiene solo elementi che non so convertire.");
+  const imm = new Map(); const figura = async n => { if (!imm.has(n)) imm.set(n, (async () => { try { const b = await (await fetch(n.src)).arrayBuffer(), u = new Uint8Array(b); if (u[0] === 0xff && u[1] === 0xd8) return await pdf.embedJpg(u); if (u[0] === 0x89) return await pdf.embedPng(u); const c = el("canvas", { width: n.naturalWidth, height: n.naturalHeight }); c.getContext("2d").drawImage(n, 0, 0); return await pdf.embedPng(byteDaUrl(c.toDataURL("image/png"))); } catch (e) { persi++; return null; } })()); return imm.get(n); };
+  for (const [ip, F] of fogli.entries()) {
+    const pag = pdf.addPage([F.W, F.H]);
+    const strato = async (X, Y, dentro) => {
+      for (const o of X.fondi) { const y = Math.max(o.y, dentro[0]), y2 = Math.min(o.y + o.h, dentro[1]); if (y2 > y) pag.drawRectangle({ x: o.x, y: F.H - Y(y2), width: o.w, height: Y(y2) - Y(y), color: o.c }); }
+      for (const o of X.figure) if (o.y >= dentro[0] - .5 && o.y < dentro[1]) { const g = await figura(o.n); if (g) pag.drawImage(g, { x: o.x, y: F.H - Y(o.y) - o.h, width: o.w, height: o.h }); }
+      for (const { a, w, s, c } of X.linee) { const y1 = Math.max(a[1], dentro[0]), y2 = Math.min(a[3], dentro[1]); if (y2 < y1 || (y1 === y2 && a[1] !== a[3])) continue; pag.drawLine({ start: { x: a[0], y: F.H - Y(y1) }, end: { x: a[2], y: F.H - Y(y2) }, thickness: w, color: c, dashArray: s === "dotted" ? [w, w * 1.5] : s === "dashed" ? [w * 3, w * 2] : undefined }); }
+      for (const o of X.testi) { if (o.y + o.h / 2 < dentro[0] || o.y + o.h / 2 >= dentro[1]) continue;
+        if (o.casella) { const y = Y(o.y); pag.drawRectangle({ x: o.x, y: F.H - y - o.h, width: o.w, height: o.h, borderWidth: .8, borderColor: rgb(0, 0, 0) }); caselle.push(nuovoCampo("spunta", ip, o.x, y, o.w, o.h, { etichetta: o.et || "Casella", corpo: o.h * 1.05 })); continue; }
+        const ft = await font(o.f, o.b, o.i), base = F.H - Y(o.base), t = (X === F.O ? o.t : o.t.replace(/†/g, ip + 1).replace(/‡/g, fogli.length)).replace(/[\u00ad\u200b-\u200f\ufeff]/g, "");
+        const manca = ft.set && [...t].some(x => !ft.set.has(x.codePointAt(0))), usa = manca ? (await font("arimo", o.b, o.i)).f : ft.f, corpo = manca ? o.corpo * .92 : o.corpo;
+        if (o.spaz) { let x = o.x; for (const l of t) { await scriviTesto(pdf, pag, usa, l, x, base, corpo, o.c); let w; try { w = usa.widthOfTextAtSize(l, corpo); } catch (e) { w = misura(l, corpo); } x += w + o.spaz; } } else await scriviTesto(pdf, pag, usa, t, o.x, base, corpo, o.c);
+        if (o.deco) for (const [k, dy] of [["underline", -.13], ["line-through", .27]]) if (o.deco.includes(k)) pag.drawLine({ start: { x: o.da ?? o.x, y: base + dy * corpo }, end: { x: o.x + o.w, y: base + dy * corpo }, thickness: corpo * .055, color: o.c }); }
+    };
+    if (F.T) await strato(F.T, y => y, [-1e9, 1e9]); if (F.P) await strato(F.P, y => F.H + y, [-1e9, 1e9]); await strato(F.O, y => F.su + (y - F.da) * F.stringi, [F.da === F.su ? -1e9 : F.da, F.a === Infinity ? 1e9 : F.a]);
+  }
+  pdf.setProducer("Firma qui"); return { byte: await pdf.save(), campi: caselle, persi, pagine: fogli.length };
+}
+function etichettaDopo(n, tn, i) { const p = n.closest("p,td") || n, w = n.ownerDocument.createTreeWalker(p, 4); let t = "", via = false, x; while ((x = w.nextNode())) { if (x === tn) { t += x.data.slice(i + 1); via = true; } else if (via) t += x.data; } return traduci(t).split(/[☐□]/)[0].replace(/\s+/g, " ").trim().slice(0, 60); }
+
+/* --- Da PDF a Word: ricostruisce righe, paragrafi, tabelle con bordi e immagini --- */
+const escX = s => String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), tw = n => Math.round(n * 20), emu = n => Math.round(n * 12700);
+function nomeFont(n) {
+  n = String(n || "").replace(/^[A-Z]{6}\+/, ""); const b = /bold|black|semibold|demi|heavy/i.test(n), i = /ital|obliq/i.test(n); let f = n.replace(/[-,](.*)$/, "").replace(/(PS)?MT$|PS$/g, "").replace(/(Bold|Italic|Oblique|Regular)+$/i, "").replace(/([a-z])([A-Z])/g, "$1 $2").trim();
+  f = { Helvetica: "Arial", Arial: "Arial", Times: "Times New Roman", "Times Roman": "Times New Roman", Courier: "Courier New", Carlito: "Calibri", "Liberation Sans": "Arial", "Liberation Serif": "Times New Roman", Arimo: "Arial", Tinos: "Times New Roman" }[f] || f; if (!f || /^(g_d|CID|Type|F\d|T\d)/i.test(f)) f = "Arial"; return { f, b, i };
+}
+const moltiplica = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+async function geometria(pag, H) {
+  const { fnArray, argsArray } = await pag.getOperatorList(), O = pdfjsLib.OPS; let m = [1, 0, 0, 1, 0, 0], pila = [], cam = [], riem = [0, 0, 0], trat = [0, 0, 0], spes = 1; const rett = [], figure = [];
+  const P = (x, y) => [m[0] * x + m[2] * y + m[4], H - (m[1] * x + m[3] * y + m[5])], col = a => a.length >= 3 ? [a[0], a[1], a[2]] : [0, 0, 0];
+  const chiudiTratto = (r, t) => { for (const s of cam) { const xs = s.p.map(p => p[0]), ys = s.p.map(p => p[1]), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y; if (s.curva) continue; const dritto = s.p.every((p, i) => !i || Math.abs(p[0] - s.p[i - 1][0]) < .6 || Math.abs(p[1] - s.p[i - 1][1]) < .6); if (!dritto) continue;
+      if (r && w > .1 && h > .1) rett.push({ x, y, w, h, c: riem }); if (t) { const sp = Math.max(.4, Math.min(4, spes * Math.hypot(m[0], m[1]))); for (let i = 1; i < s.p.length; i++) { const [a, b] = [s.p[i - 1], s.p[i]]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 1) rett.push({ x: Math.min(a[0], b[0]) - (Math.abs(a[0] - b[0]) < .6 ? sp / 2 : 0), y: Math.min(a[1], b[1]) - (Math.abs(a[1] - b[1]) < .6 ? sp / 2 : 0), w: Math.max(sp, Math.abs(a[0] - b[0])), h: Math.max(sp, Math.abs(a[1] - b[1])), c: trat }); } } } cam = []; };
+  for (let i = 0; i < fnArray.length; i++) { const f = fnArray[i], a = argsArray[i];
+    if (f === O.save) pila.push([m, riem, trat, spes]); else if (f === O.restore) { if (pila.length) [m, riem, trat, spes] = pila.pop(); } else if (f === O.transform) m = moltiplica(m, a); else if (f === O.paintFormXObjectBegin) { pila.push([m, riem, trat, spes]); if (a?.[0]) m = moltiplica(m, a[0]); } else if (f === O.paintFormXObjectEnd) { if (pila.length) [m, riem, trat, spes] = pila.pop(); }
+    else if (f === O.setLineWidth) spes = a[0]; else if (f === O.setFillRGBColor) riem = col(a); else if (f === O.setStrokeRGBColor) trat = col(a);
+    else if (f === O.constructPath) { let k = 0; const c = a[1]; for (const o of a[0]) { if (o === O.rectangle) { const [x, y, w, h] = [c[k++], c[k++], c[k++], c[k++]]; cam.push({ p: [P(x, y), P(x + w, y), P(x + w, y + h), P(x, y + h), P(x, y)] }); } else if (o === O.moveTo) cam.push({ p: [P(c[k++], c[k++])] }); else if (o === O.lineTo) cam.at(-1)?.p.push(P(c[k++], c[k++])); else if (o === O.curveTo) { k += 6; if (cam.length) cam.at(-1).curva = true; } else if (o === O.curveTo2 || o === O.curveTo3) { k += 4; if (cam.length) cam.at(-1).curva = true; } else if (o === O.closePath && cam.length) cam.at(-1).p.push(cam.at(-1).p[0]); } }
+    else if (f === O.stroke || f === O.closeStroke) chiudiTratto(false, true); else if (f === O.fill || f === O.eoFill) chiudiTratto(true, false); else if ([O.fillStroke, O.eoFillStroke, O.closeFillStroke, O.closeEOFillStroke].includes(f)) chiudiTratto(true, true); else if (f === O.endPath) cam = [];
+    else if (f === O.paintImageXObject || f === O.paintInlineImageXObject || f === O.paintImageMaskXObject) { const q = [P(0, 0), P(1, 0), P(0, 1), P(1, 1)], x = Math.min(...q.map(p => p[0])), y = Math.min(...q.map(p => p[1])), w = Math.max(...q.map(p => p[0])) - x, h = Math.max(...q.map(p => p[1])) - y; if (w > 3 && h > 3) figure.push({ x, y, w, h, dritta: m[0] > 0 && m[3] > 0 && Math.abs(m[1]) < .01, id: f === O.paintImageXObject ? a[0] : null }); }
+  }
+  return { rett, figure };
+}
+function trovaTabelle(rett) {
+  const H = [], V = []; for (const r of rett) { if (r.h <= 3 && r.w > 6) H.push({ a: r.x, b: r.x + r.w, k: r.y + r.h / 2, r }); else if (r.w <= 3 && r.h > 6) V.push({ a: r.y, b: r.y + r.h, k: r.x + r.w / 2, r }); }
+  const N = [...H.map(s => ({ ...s, o: 1 })), ...V.map(s => ({ ...s, o: 0 }))], tocca = (s, t) => s.o === t.o ? Math.abs(s.k - t.k) < 2.5 && s.a < t.b + 2.5 && t.a < s.b + 2.5 : s.k > t.a - 3 && s.k < t.b + 3 && t.k > s.a - 3 && t.k < s.b + 3, gr = [], visti = new Set(); if (N.length > 3000) return [];
+  for (const s of N) { if (visti.has(s)) continue; const g = [], c = [s]; visti.add(s); while (c.length) { const x = c.pop(); g.push(x); for (const t of N) if (!visti.has(t) && tocca(x, t)) { visti.add(t); c.push(t); } } gr.push(g); }
+  const uniti = v => { v.sort((a, b) => a - b); const o = []; for (const x of v) if (!o.length || x - o.at(-1) > 4) o.push(x); return o; }, tab = [];
+  for (const g of gr) { const h = g.filter(s => s.o), v = g.filter(s => !s.o), ys = uniti(h.map(s => s.k)), xs = uniti([...v.map(s => s.k)]); if (xs.length < 2 || ys.length < 2 || (xs.length - 1) * (ys.length - 1) < 2) continue;
+    const seg = (l, k, p) => l.some(s => Math.abs(s.k - k) < 4 && s.a < p && s.b > p); tab.push({ xs, ys, x: xs[0], y: ys[0], w: xs.at(-1) - xs[0], h: ys.at(-1) - ys[0], usati: new Set(g.map(s => s.r)), vert: (x, y) => seg(v, x, y), oriz: (y, x) => seg(h, y, x) }); }
+  return tab;
+}
+/* Se sui puntini c'è già scritto qualcosa, tolgo i puntini che restano sotto il testo */
+function liberaPuntini(pezzi) {
+  for (let i = 0; i < pezzi.length; i++) { const p = pezzi[i]; if (!/[._…]{4,}/.test(p.t)) continue; const tot = misura(p.t, 10) || 1, pos = k => p.x + misura(p.t.slice(0, k), 10) / tot * p.w;
+    const q = pezzi.filter(q => q !== p && !/[._…]{4,}/.test(q.t) && Math.abs(q.base - p.base) < p.corpo * .5 && q.x < p.x + p.w && q.x + q.w > p.x).sort((a, b) => a.x - b.x)[0]; if (!q) continue; let a = 0, b = p.t.length; while (a < b && pos(a + 1) <= q.x - 1) a++; while (b > a && pos(b - 1) >= q.x + q.w + 1) b--; if (/[^._…\s]/.test(p.t.slice(a, b))) continue;
+    const s = p.t.slice(0, a).trimEnd(), d = p.t.slice(b).trimStart(), nuovi = []; if (s) nuovi.push({ ...p, t: s, w: pos(s.length) - p.x }); if (d) { const x = pos(p.t.length - d.length); nuovi.push({ ...p, t: d, x, w: p.x + p.w - x }); } pezzi.splice(i, 1, ...nuovi); i += s ? 0 : -1; q.base = p.base; }
+  return pezzi;
+}
+const PUNTO_ELENCO = /^\s*([•\-–○]|\(?([a-zA-Z]|[ivxIVX]{1,4}|\d{1,3})[.)])\s*$/;
+function righeDa(pezzi) {
+  const r = []; for (const p of [...pezzi].sort((a, b) => a.base - b.base || a.x - b.x)) { const q = r.findLast(q => Math.abs(q.base - p.base) < Math.max(1.5, Math.min(q.corpo, p.corpo) * .35)); if (q) { q.p.push(p); if (p.corpo > q.corpo) { q.corpo = p.corpo; q.base = p.base; } } else r.push({ base: p.base, corpo: p.corpo, p: [p] }); }
+  for (const q of r) { q.p.sort((a, b) => a.x - b.x); q.x0 = q.p[0].x; q.x1 = Math.max(...q.p.map(p => p.x + p.w)); q.seg = [[]]; let f = null; for (const p of q.p) { const s = f == null ? 0 : p.x - f; const segno = f != null && q.seg.length === 1 && s > 3 && PUNTO_ELENCO.test(q.seg[0].map(x => x.t).join("")); if (segno) { q.lista = p.x; q.seg.push([]); } else if (f != null && s > Math.max(9, q.corpo * 1.3)) q.seg.push([]); else if (f != null && s > q.corpo * .13 && !/\s$/.test(q.seg.at(-1).at(-1)?.t || " ") && !/^\s/.test(p.t)) q.seg.at(-1).at(-1).t += " "; q.seg.at(-1).push({ ...p }); f = Math.max(f ?? 0, p.x + p.w); } }
+  return r.sort((a, b) => a.base - b.base);
+}
+const runX = p => "<w:r><w:rPr>" + '<w:rFonts w:ascii="' + escX(p.f) + '" w:hAnsi="' + escX(p.f) + '" w:cs="' + escX(p.f) + '"/>' + (p.b ? "<w:b/>" : "") + (p.i ? "<w:i/>" : "") + (p.c ? '<w:color w:val="' + p.c + '"/>' : "") + '<w:sz w:val="' + Math.max(2, Math.round(p.corpo * 2)) + '"/>' + (p.u ? '<w:u w:val="single"/>' : "") + "</w:rPr>" + p.t.split("\t").map(t => '<w:t xml:space="preserve">' + escX(t) + "</w:t>").join("<w:tab/>") + "</w:r>";
+function paragrafiX(righe, sx, dx, y0, testa) { // y0: dove finisce ciò che precede
+  const larg = dx - sx, par = []; let y = y0;
+  for (const r of righe) { const u = par.at(-1), l = u?.r.at(-1), passo = l ? r.base - l.base : 0, uno = r.seg.length === (r.lista ? 2 : 1);
+    if (u && uno && !r.lista && u.uno && (!u.r[0].lista || Math.abs(r.x0 - u.r[0].lista) < 2.5) && Math.abs(r.corpo - u.corpo) < .6 && passo < r.corpo * 1.75 && passo > r.corpo * .8 && (u.r.length < 2 || Math.abs(passo - u.passo) < 1.2) && l.x1 > dx - larg * .14 && (u.r[0].lista || Math.abs(r.x0 - (u.r.length > 1 ? l.x0 : Math.min(l.x0, sx + Math.max(0, r.x0 - sx)))) < (u.r.length > 1 ? 2.5 : 60)) && !/^\s*([•\-–▪]|\(?\w{1,3}[.)])\s/.test(r.seg[0][0].t)) { u.r.push(r); u.passo = passo; } else par.push({ r: [r], corpo: r.corpo, uno }); }
+  return par.map((p, i) => { const a = p.r[0], z = p.r.at(-1), n = p.r.length, pr = par[i + 1], passo = p.passo || Math.min(a.corpo * 1.2, pr ? Math.max(a.corpo * .9, pr.r[0].base - z.base) : a.corpo * 1.2), su = a.base - passo * .8, prima = Math.max(0, su - y); y = z.base + passo * .2;
+    const x0 = a.lista || Math.min(...(n > 1 ? p.r.slice(1) : p.r).map(r => r.x0)), x1 = Math.max(...p.r.map(r => r.x1)); let al = "left", ind = x0 - sx, primo = n > 1 || a.lista ? a.x0 - x0 : 0, destra = 0;
+    if (p.uno && !a.lista) { const s = a.x0 - sx, d = dx - a.x1; if (n === 1 && s > 14 && Math.abs(s - d) < 6) { al = "center"; ind = 0; } else if (n === 1 && s > larg * .3 && d < 3) { al = "right"; ind = 0; } else if (n > 1) { if (p.r.every(r => Math.abs(r.x0 - sx - (dx - r.x1)) < 6) && p.r.some(r => Math.abs(r.x0 - x0) > 6)) { al = "center"; ind = primo = 0; } else if (n > 2 && p.r.slice(0, -1).every(r => Math.abs(r.x1 - x1) < 2)) { al = "both"; destra = Math.max(0, dx - x1 - 1); } } }
+    if (al === "left") destra = n > 1 ? Math.max(0, dx - x1 - 6) : -40; const tabs = p.uno ? [] : a.seg.slice(1).map(s => s[0].x - sx), runs = [];
+    p.r.forEach((r, j) => r.seg.forEach((s, k) => { if (k) runs.push({ ...s[0], u: false, t: "\t" }); s.forEach(q => runs.push(q)); if (j < n - 1) { const q = runs.at(-1); if (/[a-zà-ÿ]-$/.test(q.t) && /^[a-zà-ÿ]/.test(p.r[j + 1].seg[0][0].t)) q.t = q.t.slice(0, -1); else if (!/\s$/.test(q.t)) q.t += " "; } }));
+    const fusi = []; for (const q of runs) { const u = fusi.at(-1); if (u && ["f", "b", "i", "c", "u"].every(k => u[k] === q[k]) && Math.abs(u.corpo - q.corpo) < .3) u.t += q.t; else fusi.push({ ...q }); }
+    return "<w:p><w:pPr>" + (tabs.length ? "<w:tabs>" + tabs.map(t => '<w:tab w:val="left" w:pos="' + tw(t) + '"/>').join("") + "</w:tabs>" : "") + '<w:spacing w:before="' + tw(prima) + '" w:after="0" w:line="' + tw(passo) + '" w:lineRule="exact"/><w:ind w:left="' + tw(Math.max(0, ind)) + '" w:right="' + tw(destra) + '"' + (primo > 1 ? ' w:firstLine="' + tw(primo) + '"' : primo < -1 ? ' w:hanging="' + tw(-primo) + '"' : "") + '/><w:jc w:val="' + al + '"/></w:pPr>' + (i === 0 && testa || "") + fusi.map(runX).join("") + "</w:p>"; }).join("");
+}
+async function pdfInDocx(file) {
+  await libreria(CDN.zip); const { byte } = await importaDocumento(file), pdf = await pdfjsLib.getDocument({ data: byte.slice() }).promise, media = [], corpo = []; let nId = 1, lettere = 0, scansioni = 0;
+  const pixel = {}, aggiungi = (dati, est) => { media.push({ dati, est }); return "rId" + (media.length + 9); };
+  const figX = (rid, x, y, w, h) => { const i = nId++; return '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="' + i + '" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>' + emu(x) + '</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>' + emu(y) + '</wp:posOffset></wp:positionV><wp:extent cx="' + emu(w) + '" cy="' + emu(h) + '"/><wp:wrapNone/><wp:docPr id="' + i + '" name="Figura ' + i + '"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + i + '" name="Figura ' + i + '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + rid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + emu(w) + '" cy="' + emu(h) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'; };
+  const esa = c => [...c].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+  const punto = c => pixel[c] ||= (() => { const t = el("canvas", { width: 2, height: 2 }), g = t.getContext("2d"); g.fillStyle = "#" + c; g.fillRect(0, 0, 2, 2); return aggiungi(byteDaUrl(t.toDataURL("image/png")), "png"); })();
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const pag = await pdf.getPage(n), vp = pag.getViewport({ scale: 1 }), W = vp.width, H = vp.height, geo = await geometria(pag, H), cont = await pag.getTextContent();
+    const sc = Math.min(2, 2600 / Math.max(W, H)), v2 = pag.getViewport({ scale: sc }), tela = el("canvas", { width: Math.round(v2.width), height: Math.round(v2.height) }), g = tela.getContext("2d", { willReadFrequently: true }); await pag.render({ canvasContext: g, viewport: v2 }).promise;
+    let pezzi = []; for (const it of cont.items) { if (!it.str?.trim() || Math.abs(it.transform[1]) > .1 || it.transform[0] <= 0) continue; const alt = Math.hypot(it.transform[2], it.transform[3]) || 10, fo = nomeFont(pag.commonObjs.has(it.fontName) ? pag.commonObjs.get(it.fontName)?.name : ""), guida = it.str.length - it.str.trimStart().length, st = it.str.trim(), k = misura(st, 10) / (misura(it.str, 10) || 1), kg = misura(it.str.slice(0, guida), 10) / (misura(it.str, 10) || 1); pezzi.push({ t: traduci(st.replace(/\s+/g, " ")), x: it.transform[4] + it.width * kg, w: it.width * k, base: H - it.transform[5], corpo: Math.round(alt * 2) / 2, ...fo }); }
+    pezzi = pezzi.filter((p, i) => !pezzi.some((q, j) => j < i && q.t === p.t && Math.abs(q.x - p.x) < .8 && Math.abs(q.base - p.base) < .8)); liberaPuntini(pezzi); lettere += pezzi.reduce((s, p) => s + p.t.length, 0);
+    for (const p of pezzi) { const x = Math.max(0, Math.floor(p.x * sc)), y = Math.max(0, Math.floor((p.base - p.corpo * .75) * sc)), w = Math.min(tela.width - x, Math.ceil(p.w * sc)), h = Math.min(tela.height - y, Math.ceil(p.corpo * .8 * sc)); if (w < 1 || h < 1) continue; const d = g.getImageData(x, y, w, h).data, ist = {}; for (let i = 0; i < d.length; i += 4) { const k = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4; ist[k] ? ist[k][0]++ : ist[k] = [1, d[i], d[i + 1], d[i + 2]]; } const l = Object.values(ist).sort((a, b) => b[0] - a[0]), f = l[0]; let m = null, md = 0; for (const c of l) { if (c[0] < Math.max(2, w * h * .004)) continue; const q = Math.abs(c[1] - f[1]) + Math.abs(c[2] - f[2]) + Math.abs(c[3] - f[3]); if (q > md) { md = q; m = c; } } if (m && md > 90 && Math.max(m[1], m[2], m[3]) > 60) p.c = esa(m.slice(1)); }
+    const tab = trovaTabelle(geo.rett), inTab = r => tab.some(t => t.usati.has(r)), dentro = (o, t) => o.x + (o.w || 0) / 2 > t.x && o.x + (o.w || 0) / 2 < t.x + t.w && o.y > t.y - 1 && o.y < t.y + t.h + 1; let testa = "";
+    if (!pezzi.length && (geo.figure.length || geo.rett.length)) { scansioni++; const b = await new Promise(r => tela.toBlob(r, "image/jpeg", .88)); testa = figX(aggiungi(new Uint8Array(await b.arrayBuffer()), "jpeg"), 0, 0, W, H); }
+    else {
+      for (const r of geo.rett) { if (inTab(r)) continue; const c = esa(r.c); if (r.h <= 2.5) { const s = pezzi.filter(p => r.y > p.base - 1 && r.y < p.base + p.corpo * .28 && p.x > r.x - 3 && p.x + p.w < r.x + r.w + 3 && !/^[_.…]+$/.test(p.t)); if (s.length && r.x > Math.min(...s.map(p => p.x)) - 4 && r.x + r.w < Math.max(...s.map(p => p.x + p.w)) + 4) { s.forEach(p => p.u = true); continue; } } if (c === "FFFFFF" || nId > 1500 || (tab.some(t => dentro({ x: r.x, w: r.w, y: r.y + r.h / 2 }, t)) && r.w > 6 && r.h > 6)) continue; testa += figX(punto(c), r.x, r.y, r.w, r.h); }
+      for (const f of geo.figure) { let b = null; try { const o = f.dritta && f.id ? await new Promise((ok, no) => { const t = setTimeout(no, 4000); (f.id.startsWith("g_") ? pag.commonObjs : pag.objs).get(f.id, x => { clearTimeout(t); ok(x); }); }) : null; if (o?.bitmap) { const c = el("canvas", { width: o.width, height: o.height }); c.getContext("2d").drawImage(o.bitmap, 0, 0); b = c; } } catch (e) {} if (!b) { b = el("canvas", { width: Math.max(1, Math.round(f.w * sc)), height: Math.max(1, Math.round(f.h * sc)) }); b.getContext("2d").drawImage(tela, -f.x * sc, -f.y * sc); } testa += figX(aggiungi(byteDaUrl(b.toDataURL("image/png")), "png"), f.x, f.y, f.w, f.h); }
+    }
+    const fuori = pezzi.filter(p => !tab.some(t => dentro({ ...p, y: p.base - p.corpo * .3 }, t))), righe = righeDa(fuori), sx = Math.max(0, Math.min(W * .4, ...righe.map(r => r.x0), ...tab.map(t => t.x))), dx = Math.max(sx + 60, ...righe.map(r => r.x1), ...tab.map(t => t.x + t.w)), alto = Math.max(0, Math.min(H * .5, ...righe.map(r => r.base - r.corpo * 1.1), ...tab.map(t => t.y)));
+    let y = alto, out = "", resto = [...righe]; if (testa) { out += '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>' + testa + "</w:p>"; y += 1; }
+    const scarica1 = lim => { const q = []; while (resto.length && resto[0].base <= lim) q.push(resto.shift()); if (q.length) { out += paragrafiX(q, sx, dx, y); y = q.at(-1).base + q.at(-1).corpo * .24; } };
+    for (const t of tab.sort((a, b) => a.y - b.y)) {
+      scarica1(t.y); const gap = Math.max(1, t.y - y); out += '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="' + tw(gap) + '" w:lineRule="exact"/></w:pPr></w:p>'; const nc = t.xs.length - 1, nr = t.ys.length - 1, cop = Array.from({ length: nr }, () => []);
+      out += '<w:tbl><w:tblPr><w:tblW w:w="' + tw(t.w) + '" w:type="dxa"/><w:tblInd w:w="' + tw(t.x - sx) + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + t.xs.slice(1).map((x, i) => '<w:gridCol w:w="' + tw(x - t.xs[i]) + '"/>').join("") + "</w:tblGrid>";
+      for (let r = 0; r < nr; r++) { const y1 = t.ys[r], y2 = t.ys[r + 1], my = (y1 + y2) / 2; out += '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="' + tw(y2 - y1) + '" w:hRule="atLeast"/></w:trPr>';
+        for (let c = 0; c < nc;) { const cop0 = cop[r][c]; let k = 1; if (cop0) k = cop0; else while (c + k < nc && !t.vert(t.xs[c + k], my)) k++; const a = t.xs[c], b = t.xs[c + k], mx = (a + t.xs[c + 1]) / 2; let giu = r; if (!cop0) { while (giu + 1 < nr && !t.oriz(t.ys[giu + 1], mx)) { giu++; cop[giu][c] = k; } }
+          const y3 = t.ys[giu + 1], fondo = geo.rett.filter(q => q.w > 6 && q.h > 6 && q.x < a + 3 && q.x + q.w > b - 3 && q.y < my && q.y + q.h > my && esa(q.c) !== "FFFFFF").at(-1), bordo = (l, s) => "<w:" + l + ' w:val="' + (s ? "single" : "nil") + '"' + (s ? ' w:sz="4" w:space="0" w:color="000000"' : "") + "/>", cell = cop0 ? [] : righeDa(pezzi.filter(p => { const m = p.x + p.w / 2, u = p.base - p.corpo * .3; return m > a && m < b && u > y1 && u < y3; }));
+          out += '<w:tc><w:tcPr><w:tcW w:w="' + tw(b - a) + '" w:type="dxa"/>' + (k > 1 ? '<w:gridSpan w:val="' + k + '"/>' : "") + (cop0 ? "<w:vMerge/>" : giu > r ? '<w:vMerge w:val="restart"/>' : "") + "<w:tcBorders>" + bordo("top", t.oriz(y1, mx)) + bordo("left", t.vert(a, my)) + bordo("bottom", t.oriz(y2, mx)) + bordo("right", t.vert(b, my)) + "</w:tcBorders>" + (fondo ? '<w:shd w:val="clear" w:color="auto" w:fill="' + esa(fondo.c) + '"/>' : "") + "</w:tcPr>" + (cell.length ? paragrafiX(cell, a, b, y1) : '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>') + "</w:tc>"; c += k; }
+        out += "</w:tr>"; }
+      out += "</w:tbl>"; y = t.y + t.h;
+    }
+    const dopoTab = tab.length && !resto.length; scarica1(Infinity);
+    const sez = '<w:sectPr><w:type w:val="nextPage"/><w:pgSz w:w="' + tw(W) + '" w:h="' + tw(H) + '"' + (W > H ? ' w:orient="landscape"' : "") + '/><w:pgMar w:top="' + tw(alto) + '" w:right="' + tw(Math.max(0, W - dx)) + '" w:bottom="' + tw(12) + '" w:left="' + tw(sx) + '" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
+    corpo.push(out + (n < pdf.numPages ? '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>' + sez + "</w:pPr></w:p>" : (dopoTab || !out ? '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>' : "") + sez)); pag.cleanup();
+  }
+  await pdf.destroy(); const z = new JSZip(), X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", RP = "http://schemas.openxmlformats.org/package/2006/relationships", CT = "application/vnd.openxmlformats-officedocument.wordprocessingml.";
+  z.file("[Content_Types].xml", X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="' + CT + 'document.main+xml"/><Override PartName="/word/styles.xml" ContentType="' + CT + 'styles+xml"/></Types>');
+  z.file("_rels/.rels", X + '<Relationships xmlns="' + RP + '"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file("word/styles.xml", X + '<w:styles xmlns:w="' + W + '"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:lang w:val="it-IT"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>');
+  z.file("word/_rels/document.xml.rels", X + '<Relationships xmlns="' + RP + '"><Relationship Id="rId1" Type="' + R + '/styles" Target="styles.xml"/>' + media.map((m, i) => '<Relationship Id="rId' + (i + 10) + '" Type="' + R + '/image" Target="media/f' + i + "." + m.est + '"/>').join("") + "</Relationships>"); media.forEach((m, i) => z.file("word/media/f" + i + "." + m.est, m.dati));
+  z.file("word/document.xml", X + '<w:document xmlns:w="' + W + '" xmlns:r="' + R + '" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' + corpo.join("") + "</w:body></w:document>");
+  return { blob: await z.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }), lettere, scansioni, pagine: corpo.length };
+}
 /* ===== 5. Fogli a schermo ===== */
 let pulizie = [];
 async function visore(fileId, classe) {
@@ -949,7 +1200,7 @@ async function nuovoModello() {
   const r = await importaDocumento(f); await registraModello(f.name.replace(/\.[^.]+$/, ""), r);
 }
 async function registraModello(nome, r) {
-  const fileId = await salvaFile(r.byte), campi = r.campi.length ? r.campi : await trovaCampi(fileId);
+  const fileId = await salvaFile(r.byte), campi = r.campi.length && !r.cerca ? r.campi : [...await trovaCampi(fileId), ...r.campi];
   const m = { id: uid(), nome, fileId, campi, creato: new Date().toISOString() }; await scrivi("modelli", m);
   messaggio(campi.length ? "Ho trovato " + plur(campi.length, "campo", "campi") + ". Controlla che siano al posto giusto." : "Trascina i campi sul foglio, dove vanno i dati."); vai("#/modello/" + m.id); return m;
 }
@@ -976,7 +1227,7 @@ function vModelli() {
     ms.length ? el("div", { class: "elenco" }, ms.map(m => el("div", { class: "voce", style: { "grid-template-columns": "minmax(0,1fr) auto" } },
       el("div", {}, el("a", { class: "nome", href: "#/modello/" + m.id }, m.nome), el("div", { class: "sotto" }, plur(m.campi.filter(c => c.tipo !== "firma").length, "campo", "campi") + " e " + plur(m.campi.filter(c => c.tipo === "firma").length, "firma", "firme"))),
       el("div", { class: "riga" }, el("a", { class: "b", href: "#/compila/" + m.id }, "Compila"), el("button", { class: "b x", onclick: prova(async () => { if (!await conferma("Eliminare “" + m.nome + "”?", "I documenti già creati con questo modello restano.", "Elimina")) return; await togli("modelli", m.id); await buttaFileOrfani(); mostra(); }) }, "Elimina")))))
-      : el("div", { class: "pannello pila" }, el("p", {}, "Nessun modello. Carica un PDF o la foto di un modulo: se ha puntini, righe o campi compilabili li riconosco io."), el("div", {}, el("button", { class: "b", onclick: prova(creaEsempio) }, "Prova con un modulo di esempio"))));
+      : el("div", { class: "pannello pila" }, el("p", {}, "Nessun modello. Carica un PDF, un Word o la foto di un modulo: se ha puntini, righe o campi compilabili li riconosco io."), el("div", {}, el("button", { class: "b", onclick: prova(creaEsempio) }, "Prova con un modulo di esempio"))));
 }
 async function vEditor(id) {
   const m = S.modelli.get(id) || nonTrovato("Il modello"), v = await visore(m.fileId, "ed"); let sel = null, storia = [], timer;
@@ -1215,6 +1466,8 @@ function intervalli(s, max) { const out = []; for (const p of s.split(/[,;\s]+/)
 function vStrumenti() {
   const s = (t, d, b, f) => el("section", {}, el("h2", {}, t), el("p", { class: "tenue" }, d), el("button", { class: "b", onclick: prova(async e => { const k = e.currentTarget; k.disabled = true; try { await f(); } finally { k.disabled = false; } }) }, b)); const base = f => pulisci(f.name.replace(/\.[^.]+$/, ""));
   return el("div", {}, el("div", { class: "intesta" }, el("div", {}, el("h1", {}, "Strumenti"), el("p", {}, "Qui i file si elaborano sul dispositivo e non vengono inviati a nessuno."))), el("div", { class: "strumenti" },
+    s("Word in PDF", "Trasforma un file .docx in PDF. Per i documenti con grafica elaborata controlla il risultato.", "Scegli un Word", async () => { const [f] = await scegliFile(".docx,.doc"); if (!f) return; if (/\.doc$/i.test(f.name)) throw new Avviso("Questo è un Word di vecchio formato (.doc). Aprilo in Word, salvalo come .docx e riprova."); messaggio("Converto il documento"); const r = await docxInPdf(await f.arrayBuffer()); scarica(r.byte, base(f) + ".pdf"); messaggio(r.persi ? "PDF creato. Alcune forme o immagini non sono state riportate: controllalo." : "PDF creato, " + plur(r.pagine, "pagina", "pagine")); }),
+    s("PDF in Word", "Ricava un .docx modificabile con testo, immagini e tabelle con bordi. L'impaginazione può cambiare.", "Scegli un PDF", async () => { const [f] = await scegliFile(".pdf"); if (!f) return; messaggio("Converto il documento"); const r = await pdfInDocx(f); scarica(r.blob, base(f) + ".docx"); messaggio(!r.lettere ? "È una scansione: nel Word trovi le pagine come immagini, senza testo modificabile." : r.scansioni ? "Word creato. " + plur(r.scansioni, "pagina scansionata resta", "pagine scansionate restano") + " come immagine." : "Word creato"); }),
     s("Unisci PDF", "Più file in uno solo, in ordine di nome.", "Scegli i PDF", async () => { const fs = (await scegliFile(".pdf", true)).sort((a, b) => a.name.localeCompare(b.name, "it", { numeric: true })); if (!fs.length) return; if (fs.length < 2) throw new Avviso("Scegli almeno due PDF."); const u = await PDFDocument.create(); for (const f of fs) { const o = await apriPdf(await f.arrayBuffer(), f.name); (await u.copyPages(o, o.getPageIndices())).forEach(p => u.addPage(p)); } scarica(await u.save(), base(fs[0]) + " unito.pdf"); messaggio("PDF uniti"); }),
     s("Estrai pagine", "Tieni solo le pagine che ti servono, anche in un altro ordine.", "Scegli un PDF", async () => { const [f] = await scegliFile(".pdf"); if (!f) return; const o = await apriPdf(await f.arrayBuffer(), f.name), n = o.getPageCount(), t = await chiediTesto("Quali pagine?", "Il file ha " + plur(n, "pagina", "pagine") + ". Scrivi per esempio 1-3, 5", "1", "Estrai"); if (!t) return; const i = intervalli(t, n); if (!i || !i.length) throw new Avviso("Controlla i numeri: le pagine vanno da 1 a " + n + "."); const u = await PDFDocument.create(); (await u.copyPages(o, i)).forEach(p => u.addPage(p)); scarica(await u.save(), base(f) + " estratto.pdf"); messaggio("Pagine estratte"); }),
     s("Ruota", "Gira tutte le pagine di 90 gradi in senso orario.", "Scegli un PDF", async () => { const [f] = await scegliFile(".pdf"); if (!f) return; const o = await apriPdf(await f.arrayBuffer(), f.name); o.getPages().forEach(p => p.setRotation(degrees((p.getRotation().angle + 90) % 360))); scarica(await o.save(), base(f) + " ruotato.pdf"); messaggio("PDF ruotato"); }),
