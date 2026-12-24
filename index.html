@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>Firma qui</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --scrivania:#d9e1e6; --carta:#fff; --bordo:#b9c5cd; --testo:#182231; --tenue:#54626f;
+  --biro:#1c3faa; --biro-scura:#142f82; --gialla:#ffd83d; --rosa:#f8c9d2; --rosa-testo:#8c1c37;
+  --verde:#176b4d; --velo:#eef2f5;
+  --font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--scrivania);color:var(--testo);font:400 16px/1.5 var(--font);min-height:100vh;min-height:100dvh}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:2rem} h2{font-size:1.25rem} h3{font-size:1rem}
+p{margin:0}
+.tenue{color:var(--tenue)} .piccolo{font-size:.875rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--biro);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* testata */
+.testata{background:var(--carta);border-bottom:1px solid var(--bordo);position:sticky;top:0;z-index:30}
+.testata>div{max-width:1180px;margin:auto;display:flex;align-items:center;gap:2rem;padding:0 1.25rem;min-height:60px}
+.marchio{background:var(--gialla);color:var(--testo);text-decoration:none;font-weight:800;font-size:1.05rem;letter-spacing:-.02em;padding:.35rem 1.35rem .35rem .8rem;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);white-space:nowrap}
+.menu{display:flex;gap:.25rem;margin-left:auto}
+.menu a{color:var(--tenue);text-decoration:none;padding:.5rem .75rem;border-radius:6px;font-weight:500}
+.menu a:hover{background:var(--velo);color:var(--testo)}
+.menu a[aria-current]{color:var(--biro);font-weight:700}
+.conto{color:var(--biro);font-weight:600;font-size:.9rem;text-decoration:none;padding:.5rem 0;white-space:nowrap}
+.conto:hover{text-decoration:underline}.conto.ok{color:var(--verde)}.conto.errore{color:var(--rosa-testo)}.conto.sincronizzo{color:var(--tenue)}
+main{max-width:1180px;margin:auto;padding:2rem 1.25rem 5rem}
+.intesta{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.5rem}
+.intesta p{color:var(--tenue);margin-top:.35rem;max-width:62ch}
+.riga{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.pila{display:grid;gap:1rem}
+.pila.stretta{gap:.5rem}
+
+/* bottoni */
+.b{appearance:none;border:1px solid var(--bordo);background:var(--carta);border-radius:6px;padding:.55rem 1rem;font-weight:600;cursor:pointer;min-height:44px;line-height:1.2;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:var(--testo)}
+.b:hover{border-color:var(--biro);color:var(--biro)}
+.b.p{background:var(--biro);border-color:var(--biro);color:#fff}
+.b.p:hover{background:var(--biro-scura);color:#fff}
+.b.g{background:var(--gialla);border-color:#d9b20c}
+.b.g:hover{background:#ffcf14;color:var(--testo)}
+.b.t{border-color:transparent;background:transparent;color:var(--biro);padding-inline:.5rem}
+.b.t:hover{text-decoration:underline}
+.b.x{color:var(--rosa-testo)}
+.b.x:hover{border-color:var(--rosa-testo);color:var(--rosa-testo)}
+.b:disabled{opacity:.45;cursor:not-allowed}
+
+/* campi modulo */
+label.c{display:grid;gap:.25rem;font-weight:600;font-size:.9rem}
+label.c small{font-weight:400;color:var(--tenue)}
+input[type=text],input[type=search],input[type=number],select,textarea{width:100%;border:1px solid #8d9ca7;border-radius:4px;background:#fff;padding:.55rem .65rem;min-height:44px;font-weight:400;font-size:1rem}
+input.manca,textarea.manca{background:#fff3f5;border-color:#cf6b81}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--biro);flex:none;margin:0}
+.spunta{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer}
+.griglia2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.9rem}
+
+/* foglio-pannello */
+.pannello{background:var(--carta);border:1px solid var(--bordo);padding:1.25rem}
+.elenco{background:var(--carta);border:1px solid var(--bordo)}
+.voce{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:.25rem 1rem;align-items:center;padding:.7rem 1rem;border-top:1px solid #dfe6ea}
+.voce:first-child{border-top:0}
+.voce:hover{background:#f7f9fb}
+.voce .nome{font-weight:600;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.voce .nome:hover{color:var(--biro);text-decoration:underline}
+.voce .sotto{color:var(--tenue);font-size:.875rem;overflow-wrap:anywhere}
+.stato{font-size:.85rem;font-weight:700;padding:.25rem 1.15rem .25rem .6rem;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);white-space:nowrap;justify-self:end}
+.stato.firma{background:var(--gialla)} .stato.manca{background:var(--rosa);color:var(--rosa-testo)}
+.stato.attesa{background:#cdd8f6;color:var(--biro-scura)}
+.stato.ok{background:var(--verde);color:#fff}
+.barra{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.9rem}
+.barra input[type=search]{max-width:280px}
+.filtri{display:flex;flex-wrap:wrap;gap:.25rem}
+.filtri button{border:0;background:transparent;padding:.5rem .7rem;border-radius:6px;cursor:pointer;color:var(--tenue);font-weight:500;min-height:44px}
+.filtri button[aria-pressed=true]{background:var(--testo);color:#fff}
+.selezione{position:sticky;bottom:1rem;z-index:20;background:var(--testo);color:#fff;padding:.7rem 1rem;margin-top:1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;border-radius:6px}
+.selezione span{margin-right:auto;font-weight:600}
+
+/* avvio */
+.avvio{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:3rem;align-items:center;padding:1.5rem 0 2.5rem}
+.avvio h1{font-size:clamp(2.1rem,4.6vw,3.4rem);letter-spacing:-.035em;line-height:1.02}
+.avvio p{font-size:1.1rem;max-width:46ch}
+.avvio .riga{margin-top:.5rem}
+.scena{position:relative;background:#fff;border:1px solid var(--bordo);aspect-ratio:1/1.12;max-width:380px;width:100%;justify-self:center;padding:9% 10%;display:flex;flex-direction:column;gap:6%}
+.scena::before{content:"";position:absolute;inset:0;background:var(--rosa);transform:rotate(2.2deg) translate(8px,6px);z-index:-1;border:1px solid #e2a5b1}
+.scena i{display:grid;grid-template-columns:38% 1fr;font-style:normal;font-size:.82rem;color:var(--tenue);border-bottom:1px dotted #7d8b96;padding-bottom:3px}
+.scena i b{color:var(--biro);font-weight:600}
+.scena strong{font-size:1.15rem}
+.scena .qui{margin-top:auto;display:flex;align-items:flex-end;gap:12px}
+.scena svg{flex:1;border-bottom:1px solid var(--testo);min-width:0}
+.linguetta{background:var(--gialla);font-weight:800;font-size:.85rem;line-height:1;padding:.55rem 1.2rem .55rem .7rem;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);white-space:nowrap}
+
+/* vista documento */
+.banco{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:1.5rem;align-items:start}
+.fianco{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;background:var(--carta);border:1px solid var(--bordo);padding:1.1rem;display:grid;gap:1rem}
+.fogli{display:grid;gap:1.25rem;justify-items:center}
+.foglio{position:relative;background:#fff;width:100%;max-width:820px;box-shadow:0 0 0 1px var(--bordo),0 6px 14px -10px rgba(24,34,49,.5)}
+.foglio canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.strato{position:absolute;inset:0;overflow:visible}
+.campo{position:absolute;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;line-height:1.15;display:flex;align-items:center;white-space:nowrap;color:#111}
+.campo.righe{white-space:pre-wrap;align-items:flex-start;overflow-wrap:anywhere}
+.campo .txt{overflow:visible;font-size:calc(var(--s)*var(--c)*1px)}
+.campo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none}
+.campo.muovi{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.ed .campo{background:rgba(28,63,170,.1);box-shadow:inset 0 0 0 1px rgba(28,63,170,.55);color:var(--biro-scura)}
+.ed .campo .txt{overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.ed .campo.firma{background:rgba(255,216,61,.45);box-shadow:inset 0 0 0 1px #b8930a;color:#4d3d00;justify-content:center}
+.ed .campo.sel{box-shadow:inset 0 0 0 2px var(--biro);background:rgba(28,63,170,.2);z-index:3}
+.ed .campo:not(.sel) .manico{display:none}
+.ed .campo.firma.sel{background:rgba(255,216,61,.7)}
+.manico{position:absolute;right:-9px;bottom:-9px;width:18px;height:18px;border-radius:50%;background:var(--biro);border:3px solid #fff;box-shadow:0 0 0 1px var(--biro);cursor:nwse-resize;touch-action:none;z-index:4}
+.manico::after{content:"";position:absolute;inset:-12px}
+.via{position:absolute;right:-13px;top:-15px;width:28px;height:28px;border-radius:50%;border:1px solid var(--rosa-testo);background:#fff;color:var(--rosa-testo);font:700 16px/1 var(--font);cursor:pointer;z-index:5;padding:0}
+.campo.vuoto{background:rgba(248,201,210,.6);box-shadow:inset 0 0 0 1px #cf6b81;color:var(--rosa-testo)}
+.campo.dafirmare{background:rgba(255,216,61,.28);box-shadow:inset 0 0 0 1px #b8930a;cursor:pointer}
+.campo .linguetta{position:absolute;font-family:var(--font);left:0;top:50%;transform:translateY(-50%);font-size:clamp(.62rem,calc(var(--s)*10.5px),.95rem);padding-left:.5rem}
+.mossa{box-shadow:0 0 0 1px rgba(28,63,170,.5)}
+.pal{display:flex;flex-wrap:wrap;gap:.4rem}
+.pal button{border:1px solid rgba(28,63,170,.5);background:rgba(28,63,170,.07);color:var(--biro-scura);border-radius:4px;padding:.4rem .6rem;font-size:.875rem;font-weight:600;cursor:grab;min-height:38px}
+.pal button:hover{background:rgba(28,63,170,.16)}
+.pal button.f{background:var(--gialla);border-color:#b8930a;color:var(--testo)}
+.pal button.n{background:#fff;border-style:dashed;cursor:pointer}
+.fantasma{position:fixed;z-index:99;pointer-events:none;background:var(--biro);color:#fff;padding:.35rem .6rem;border-radius:4px;font-size:.875rem;font-weight:600;transform:translate(-50%,-50%)}
+.sep{border:0;border-top:1px solid #dfe6ea;margin:0;width:100%}
+
+/* firma a tutto schermo */
+.modofirma{position:fixed;inset:0;z-index:50;background:var(--scrivania);display:grid;grid-template-rows:auto 1fr auto}
+.modofirma header{background:var(--carta);border-bottom:1px solid var(--bordo);padding:.7rem 1.25rem;display:flex;gap:.6rem 1rem;align-items:center;flex-wrap:wrap}
+.modofirma header>div{margin-right:auto;min-width:0}
+.modofirma .corsa{overflow:auto;padding:1.5rem 1.25rem 4rem}
+.modofirma footer{background:var(--carta);border-top:1px solid var(--bordo);padding:.8rem 1.25rem;display:flex;gap:.7rem 1.25rem;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.modofirma .piazza .foglio{cursor:crosshair}
+.avviso{background:var(--gialla);padding:.6rem 1.25rem;font-weight:600;display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:wrap}
+.fatto{place-self:center;background:var(--carta);border:1px solid var(--bordo);padding:2.5rem;max-width:480px;display:grid;gap:1rem;margin:1rem}
+
+/* finestre */
+dialog{border:1px solid var(--bordo);border-radius:8px;padding:0;width:min(620px,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);color:var(--testo);background:var(--carta);overflow:auto}
+dialog::backdrop{background:rgba(24,34,49,.55)}
+dialog .in{padding:1.4rem;display:grid;gap:1.1rem}
+dialog .az{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end}
+.lavagna{position:relative;border:1px solid #8d9ca7;border-radius:4px;background:#fff;height:min(240px,42vh);touch-action:none}
+.lavagna canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.lavagna::after{content:"";position:absolute;left:8%;right:8%;bottom:26%;border-bottom:1px solid #b9c5cd;pointer-events:none}
+.modi{display:flex;gap:.25rem;border-bottom:1px solid var(--bordo)}
+.modi button{border:0;background:none;padding:.6rem .8rem;cursor:pointer;font-weight:600;color:var(--tenue);border-bottom:3px solid transparent;min-height:44px}
+.modi button[aria-pressed=true]{color:var(--biro);border-color:var(--biro)}
+.anteprima{display:grid;place-items:center;height:min(200px,34vh);border:1px solid #8d9ca7;border-radius:4px;background:#fff;overflow:hidden}
+.anteprima img{max-width:90%;max-height:88%}
+#messaggi{position:fixed;inset:auto auto 5.5rem 50%;transform:translateX(-50%);z-index:200;display:grid;gap:.5rem;width:max-content;max-width:calc(100vw - 2rem);border:0;padding:0;background:none;margin:0;overflow:visible;pointer-events:none}
+#messaggi div{background:var(--testo);color:#fff;padding:.7rem 1.1rem;border-radius:6px;font-weight:500}
+#messaggi div.err{background:var(--rosa-testo)}
+table{border-collapse:collapse;width:100%} td,th{text-align:left;padding:.4rem .5rem .4rem 0;vertical-align:middle;font-size:.92rem;overflow-wrap:anywhere}
+.strumenti{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:1px;background:var(--bordo);border:1px solid var(--bordo)}
+.strumenti section{background:var(--carta);padding:1.25rem;display:grid;gap:.7rem;align-content:start;justify-items:start}
+.passo{display:grid;gap:.9rem;padding:1.25rem;background:var(--carta);border:1px solid var(--bordo)}
+.scorri{max-height:330px;overflow:auto;border:1px solid #dfe6ea}
+.scorri label{display:flex;gap:.75rem;align-items:center;padding:.55rem .8rem;border-top:1px solid #edf1f4;cursor:pointer}
+.scorri label:first-child{border-top:0}.scorri label:hover{background:#f7f9fb}
+.eventi{list-style:none;margin:0;padding:0;font-size:.875rem;display:grid;gap:.4rem}
+.impronta{font:.78rem/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+
+@media(max-width:860px){
+  .avvio{grid-template-columns:1fr;gap:2rem;padding-top:.5rem}.scena{max-width:300px}
+  .banco{grid-template-columns:minmax(0,1fr)}
+  .fianco{position:static;max-height:none;order:-1}
+  .fianco.dopo{order:1}
+  .banco.editor .fianco{position:sticky;top:0;z-index:20;padding:.7rem;gap:.6rem;max-height:46vh}
+  .banco.editor .pal{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .banco.editor .pal button{flex:none;min-height:44px}
+}
+@media(max-width:700px){
+  h1{font-size:1.6rem}
+  main{padding:1.25rem .9rem 6.5rem}
+  .testata{position:static}
+  .testata>div{min-height:54px;padding:0 .9rem}
+  .conto{margin-left:auto}
+  .menu{position:fixed;left:0;right:0;bottom:0;background:var(--carta);border-top:1px solid var(--bordo);z-index:40;justify-content:space-around;gap:0;padding:.2rem .2rem calc(.2rem + env(safe-area-inset-bottom))}
+  .menu a{padding:.75rem .3rem;font-size:.84rem}
+  .voce{grid-template-columns:auto minmax(0,1fr) auto;padding:.7rem .8rem}
+  .voce>.az{grid-column:2/-1;justify-self:start}
+  .selezione{bottom:4.4rem}
+  .modofirma header,.modofirma footer{padding:.6rem .8rem}
+  .modofirma .corsa{padding:.9rem .6rem 3rem}
+  .modofirma footer .b.p{width:100%}
+  .modofirma footer .riga{gap:.35rem;flex-wrap:nowrap}
+  .modofirma footer .riga .b{padding-inline:.75rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .campo .linguetta{animation:tira 1.6s ease-in-out 2}
+  @keyframes tira{50%{translate:6px 0}}
+}
+</style>
+</head>
+<body>
+<header class="testata"><div>
+  <a class="marchio" href="#/documenti">Firma qui</a>
+  <nav class="menu" id="menu" aria-label="Sezioni">
+    <a href="#/documenti">Documenti</a><a href="#/modelli">Modelli</a><a href="#/persone">Persone</a><a href="#/strumenti">Strumenti</a><a href="#/impostazioni">Opzioni</a>
+  </nav>
+  <a class="conto" id="conto" href="#/impostazioni">Accedi</a>
+</div></header>
+<main id="app"></main>
+<div id="messaggi" role="status" aria-live="polite" popover="manual"></div>
+<noscript>Per usare questa app serve JavaScript.</noscript>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+"use strict";
+/* ===== 1. Attrezzi di base ===== */
+const CDN = {
+  worker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+  xlsx: "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
+  zip: "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+};
+const $ = s => document.querySelector(s);
+function el(tag, attr, ...figli) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attr || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "class") n.className = v;
+    else if (k === "style" && typeof v === "object") for (const [a, b] of Object.entries(v)) n.style.setProperty(a, b);
+    else if (k in n && !["list", "form", "type"].includes(k) && typeof v !== "string") n[k] = v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const f of figli.flat(3)) if (f != null && f !== false) n.append(f.nodeType ? f : String(f));
+  return n;
+}
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+const copia = o => JSON.parse(JSON.stringify(o));
+const oggi = () => dataIt(new Date());
+const dataIt = d => { d = new Date(d); return [d.getDate(), d.getMonth() + 1].map(n => String(n).padStart(2, "0")).join("/") + "/" + d.getFullYear(); };
+const oraIt = d => { d = new Date(d); return dataIt(d) + " alle " + [d.getHours(), d.getMinutes()].map(n => String(n).padStart(2, "0")).join(":"); };
+const pulisci = s => String(s).normalize("NFC").replace(/[\\/:*?"<>|\x00-\x1f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || "documento";
+const senzaAccenti = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const plur = (n, uno, tanti) => n + " " + (n === 1 ? uno : tanti);
+
+function messaggio(t, err) {
+  const m = $("#messaggi"), d = el("div", { class: err ? "err" : "" }, t);
+  m.replaceChildren(d);
+  // Nel livello superiore, altrimenti resta nascosto dietro le finestre aperte
+  try { if (m.matches(":popover-open")) m.hidePopover(); m.showPopover(); } catch (e) {}
+  setTimeout(() => { d.remove(); if (!m.children.length) try { m.hidePopover(); } catch (e) {} }, err ? 7000 : 3200);
+}
+class Avviso extends Error {}
+function errore(e) {
+  console.error(e);
+  messaggio(e instanceof Avviso ? e.message : "Operazione non riuscita: " + (e && e.message || e), true);
+}
+const prova = f => async (...a) => { try { return await f(...a); } catch (e) { errore(e); } };
+
+const caricati = {};
+function libreria(url) {
+  return caricati[url] ||= new Promise((ok, no) => {
+    const s = el("script", { src: url });
+    s.onload = ok;
+    s.onerror = () => { delete caricati[url]; s.remove(); no(new Avviso("Non riesco a scaricare un componente. Controlla la connessione e riprova.")); };
+    document.head.append(s);
+  });
+}
+async function impronta(byte) {
+  const h = await crypto.subtle.digest("SHA-256", byte);
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function scarica(dati, nome, tipo) {
+  const u = URL.createObjectURL(dati instanceof Blob ? dati : new Blob([dati], { type: tipo || "application/pdf" }));
+  const a = el("a", { href: u, download: nome }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+function scegliFile(accetta, multipli) {
+  return new Promise(ok => {
+    const i = el("input", { type: "file", accept: accetta, multiple: !!multipli, hidden: true });
+    i.addEventListener("change", () => { ok([...i.files]); i.remove(); });
+    i.addEventListener("cancel", () => { ok([]); i.remove(); });
+    document.body.append(i); i.click();
+  });
+}
+function finestra(titolo, corpo, azioni, opz = {}) {
+  return new Promise(ok => {
+    let esito = null;
+    const chiudi = v => { esito = v; d.close(); };
+    const d = el("dialog", { "aria-label": titolo, onclose: () => { d.remove(); ok(esito); } },
+      el("form", { class: "in", novalidate: true, onsubmit: e => { e.preventDefault(); d.querySelector(".az .p")?.click(); } },
+        el("h2", {}, titolo), typeof corpo === "function" ? corpo(chiudi) : corpo,
+        el("div", { class: "az" }, azioni.map(a => el("button", { type: "button", class: "b " + (a.c || ""), onclick: prova(async () => {
+          const v = a.f ? await a.f() : a.v; if (v !== undefined) chiudi(v);
+        }) }, a.t)))));
+    if (opz.larga) d.style.width = "min(820px,calc(100vw - 1.5rem))";
+    document.body.append(d); d.showModal();
+    if (opz.pronta) opz.pronta(d);
+  });
+}
+const conferma = (titolo, testo, verbo) => finestra(titolo, el("p", {}, testo), [{ t: "Annulla", v: false }, { t: verbo, c: "p", v: true }]);
+async function chiediTesto(titolo, etichetta, valore = "", verbo = "Salva") {
+  const i = el("input", { type: "text", value: valore });
+  return finestra(titolo, el("label", { class: "c" }, etichetta, i), [{ t: "Annulla", v: null },
+    { t: verbo, c: "p", f: () => { const v = i.value.trim(); if (!v) { i.classList.add("manca"); i.focus(); return; } return v; } }], { pronta: () => i.focus() });
+}
+
+/* ===== 2. Archivio sul dispositivo (IndexedDB) ===== */
+const TAVOLE = ["modelli", "persone", "documenti", "file", "opz"];
+const S = { modelli: new Map(), persone: new Map(), documenti: new Map(), opz: { id: "opz", campiExtra: [], registro: true, miaFirma: null, luogo: "" }, cestino: {}, locale: { id: "locale" } };
+let db = null; const memoria = new Map();
+const richiesta = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function apriArchivio() {
+  try {
+    const r = indexedDB.open("firma-qui", 1);
+    r.onupgradeneeded = () => TAVOLE.forEach(t => r.result.createObjectStore(t, { keyPath: "id" }));
+    db = await richiesta(r);
+    for (const t of ["modelli", "persone", "documenti"]) for (const o of await richiesta(db.transaction(t).objectStore(t).getAll())) S[t].set(o.id, o);
+    Object.assign(S.opz, await richiesta(db.transaction("opz").objectStore("opz").get("opz")) || {});
+    S.cestino = (await richiesta(db.transaction("opz").objectStore("opz").get("cestino")))?.v || {};
+    S.locale = await richiesta(db.transaction("opz").objectStore("opz").get("locale")) || S.locale;
+    navigator.storage?.persist?.().catch(() => {});
+  } catch (e) { db = null; console.warn("Archivio non disponibile, uso la memoria", e); }
+}
+/* scrivi e togli salvano qui e, con l'accesso attivo, anche online; le versioni "grezze" solo qui */
+async function scrivi(tavola, o) {
+  if (tavola !== "file") o._t = Math.max(Date.now(), (o._t || 0) + 1);
+  await scriviGrezzo(tavola, o);
+  if (tavola !== "file") mandaOnline(tavola, o.id, vuole(o)); else if (N.attivo) caricaFile(o.id, o.byte).catch(e => { console.error(e); statoNuvola("errore"); });
+}
+async function togli(tavola, id) {
+  await togliGrezzo(tavola, id); if (tavola === "file") return;
+  const t = S.cestino[tavola + "/" + id] = Date.now(); await scriviGrezzo("opz", { id: "cestino", v: S.cestino }); mandaOnline(tavola, id, { t, x: true });
+}
+async function scriviGrezzo(tavola, o) {
+  if (tavola === "opz") { if (o.id === "opz") S.opz = o; } else if (tavola !== "file") S[tavola].set(o.id, o);
+  if (!db) { if (tavola === "file") memoria.set(o.id, o); return; }
+  const tx = db.transaction(tavola, "readwrite"); tx.objectStore(tavola).put(o);
+  await new Promise((ok, no) => { tx.oncomplete = ok; tx.onabort = tx.onerror = () => no(tx.error?.name === "QuotaExceededError" ? new Avviso("Spazio esaurito sul dispositivo. Scarica ed elimina qualche documento.") : tx.error); });
+}
+async function togliGrezzo(tavola, id) {
+  if (tavola === "file") memoria.delete(id); else S[tavola].delete(id);
+  if (!db) return;
+  const tx = db.transaction(tavola, "readwrite"); tx.objectStore(tavola).delete(id);
+  await new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = () => no(tx.error); });
+}
+async function salvaFile(byte) {
+  const id = await impronta(byte);
+  await scrivi("file", { id, byte });
+  return id;
+}
+async function leggiFile(id) {
+  const b = await leggiLocale(id) || (N.rif ? await scaricaOnline(id) : null);
+  if (!b) throw new Avviso(N.utente ? "Il file PDF non è ancora arrivato online. Riprova tra poco." : "Il file PDF non è su questo dispositivo. Fai l'accesso per scaricarlo.");
+  return b;
+}
+async function leggiLocale(id) {
+  const f = memoria.get(id) || (db && await richiesta(db.transaction("file").objectStore("file").get(id)));
+  return f ? new Uint8Array(f.byte) : null;
+}
+function fileUsati() {
+  const u = new Set(); S.modelli.forEach(m => u.add(m.fileId)); S.documenti.forEach(d => { u.add(d.fileId); if (d.finaleId) u.add(d.finaleId); }); return u;
+}
+async function buttaFileOrfani() {
+  const usati = fileUsati();
+  const tutti = db ? await richiesta(db.transaction("file").objectStore("file").getAllKeys()) : [...memoria.keys()];
+  for (const id of tutti) if (!usati.has(id)) await togliGrezzo("file", id);
+  if (N.attivo) for (const id in (await N.rif.child("indice").once("value")).val() || {}) if (!usati.has(id)) { await N.rif.child("indice/" + id).remove(); await N.rif.child("file/" + id).remove(); }
+}
+
+/* ===== 3. Dati delle persone e campi ===== */
+const DATI_BASE = [
+  ["nome", "Nome"], ["cognome", "Cognome"], ["nomecompleto", "Nome e cognome"], ["cf", "Codice fiscale"],
+  ["nascita_data", "Data di nascita"], ["nascita_luogo", "Luogo di nascita"], ["indirizzo", "Indirizzo"], ["cap", "CAP"],
+  ["citta", "Città"], ["provincia", "Provincia"], ["telefono", "Telefono"], ["email", "Email"]];
+const chiavi = () => [...DATI_BASE, ...S.opz.campiExtra.map(c => [c.k, c.t])];
+const nomeChiave = k => (chiavi().find(c => c[0] === k) || [k, k])[1];
+const dato = (p, k) => { const d = p?.dati || {}; return k === "nomecompleto" ? ([d.nome, d.cognome].filter(Boolean).join(" ") || d.nomecompleto || "") : (d[k] || ""); };
+const nomePersona = p => dato(p, "nomecompleto") || "Senza nome";
+const ordinePersona = p => senzaAccenti((p.dati.cognome || "") + " " + (p.dati.nome || "") + (p.dati.nomecompleto || ""));
+const persone = () => [...S.persone.values()].sort((a, b) => ordinePersona(a).trim().localeCompare(ordinePersona(b).trim(), "it"));
+function cfValido(cf) {
+  cf = cf.toUpperCase().replace(/\s/g, "");
+  if (/^\d{11}$/.test(cf)) return true;
+  if (!/^[A-Z]{6}[\dLMNP-V]{2}[A-EHLMPRST][\dLMNP-V]{2}[A-Z][\dLMNP-V]{3}[A-Z]$/.test(cf)) return false;
+  const disp = [1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18, 20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24, 23];
+  let s = 0;
+  for (let i = 0; i < 15; i++) { const c = cf[i], n = /\d/.test(c) ? +c : c.charCodeAt(0) - 65; s += i % 2 ? n : disp[n]; }
+  return String.fromCharCode(65 + s % 26) === cf[15];
+}
+async function nuovoDato(etichetta) {
+  const t = etichetta || await chiediTesto("Nuovo dato", "Nome del dato, per esempio Numero tessera", "", "Aggiungi");
+  if (!t) return null;
+  const gia = chiavi().find(c => senzaAccenti(c[1]) === senzaAccenti(t)); if (gia) return gia[0];
+  const k = "x_" + uid().slice(0, 8);
+  S.opz.campiExtra.push({ k, t }); await scrivi("opz", S.opz); return k;
+}
+/* Riconosce il tipo di dato da un'etichetta scritta su un modulo o in testa a una colonna */
+function riconosci(testo) {
+  const t = senzaAccenti(testo).replace(/[_\-]+/g, " ").replace(/[^a-z0-9.,()\/' ]+/g, " ").replace(/\s+/g, " ").trim().replace(/[\s,;:]+$/, "");
+  const regole = [
+    ["cf", /(cod(ice|\.)? ?fisc(ale|\.)?|\bc\.? ?f\.?)$/],
+    ["nomecompleto", /(nome e cognome|cognome e nome|nome,? cognome|cognome,? nome|cognome ?\/ ?nome|nome ?\/ ?cognome|sottoscritt[oaie\/().]*|nominativo|intestatario)$/],
+    ["cognome", /cognome$/], ["nome", /\bnome$/],
+    ["nascita_data", /(data (di )?nascita|nat[oaie\/()]* il|nascita)$/],
+    ["nascita_luogo", /(nat[oaie\/()]* a|luogo (di )?nascita|comune (di )?nascita)$/],
+    ["indirizzo", /(indirizzo( di residenza)?|\bvia( ?\/ ?p.*)?|viale|piazza|domicilio)$/],
+    ["cap", /\bc\.?a\.?p\.?$/], ["provincia", /\b(prov(incia|\.)?|pr)$/],
+    ["citta", /(resident[ei](\/i)? (a|in|nel comune di)|citta|comune( di residenza)?|residenza|localita)$/],
+    ["telefono", /(tel(efono|\.)?|cell(ulare|\.)?|recapito( telefonico)?|n\.? (di )?telefono)$/], ["email", /(e ?mail|posta elettronica)$/]];
+  for (const [k, r] of regole) if (r.test(t)) return k;
+  return null;
+}
+
+const TIPI = { data: "Data di firma", testo: "Testo da chiedere", fisso: "Testo fisso", spunta: "Casella con X", firma: "Firma" };
+const nomeCampo = c => c.tipo === "dato" ? nomeChiave(c.chiave) : c.tipo === "fisso" ? (c.valore || "Testo fisso") : (c.etichetta || TIPI[c.tipo]);
+/* Lo stesso dato ripetuto in più punti del modulo si compila una volta sola */
+const kv = c => c.tipo === "dato" ? "d:" + c.chiave : c.tipo === "testo" ? "t:" + senzaAccenti(c.etichetta || c.id) : "s:" + c.id;
+function valore(doc, c) {
+  if (c.tipo === "fisso") return c.valore || "";
+  if (c.tipo === "data") return doc.valori.data || oggi();
+  if (c.tipo === "spunta") return doc.valori[kv(c)] ? "X" : "";
+  return doc.valori[kv(c)] || "";
+}
+const mancanti = doc => doc.campi.filter(c => c.obbligatorio && ["dato", "testo"].includes(c.tipo) && !valore(doc, c).trim());
+const firmeMancanti = doc => doc.campi.filter(c => c.tipo === "firma" && c.obbligatorio && !doc.firme[c.id]);
+const stato = doc => doc.finaleId ? "ok" : doc.invito?.scade > Date.now() ? "attesa" : mancanti(doc).length ? "manca" : "firma";
+const NOMI_STATO = { firma: "Da firmare", manca: "Mancano dati", attesa: "In attesa", ok: "Firmato" };
+const nomeFile = doc => pulisci(doc.nome + (doc.persona ? " - " + doc.persona : ""));
+
+/* ===== 4. PDF: apertura, riconoscimento campi, scrittura ===== */
+pdfjsLib.GlobalWorkerOptions.workerSrc = CDN.worker;
+const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
+
+async function immagineInPdf(pdf, file) {
+  // Passa sempre dal canvas: rispetta l'orientamento delle foto e accetta anche WEBP
+  let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) { throw new Avviso("Non riesco a leggere l'immagine " + file.name + "."); }
+  const f = Math.min(1, 2400 / Math.max(bmp.width, bmp.height)), c = el("canvas", { width: Math.round(bmp.width * f), height: Math.round(bmp.height * f) });
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+  const img = await pdf.embedJpg(await (await new Promise(r => c.toBlob(r, "image/jpeg", .9))).arrayBuffer());
+  const A = c.width > c.height ? [841.89, 595.28] : [595.28, 841.89], s = Math.min(A[0] / img.width, A[1] / img.height);
+  const p = pdf.addPage(A); p.drawImage(img, { x: (A[0] - img.width * s) / 2, y: (A[1] - img.height * s) / 2, width: img.width * s, height: img.height * s });
+}
+async function apriPdf(byte, nome) {
+  try { return await PDFDocument.load(byte, { updateMetadata: false }); }
+  catch (e) {
+    if (/encrypt/i.test(e.message)) throw new Avviso("“" + nome + "” è un PDF protetto. Usa una copia senza protezione.");
+    throw new Avviso("“" + nome + "” non è un PDF leggibile.");
+  }
+}
+/* Porta qualsiasi file a un PDF con pagine diritte e origine a zero; restituisce anche i campi già presenti */
+async function importaDocumento(file) {
+  if (/\.docx?$/i.test(file.name)) throw new Avviso("I file Word non si possono ancora aprire. In Word usa Salva con nome, PDF, e carica quello.");
+  if (/^image\//.test(file.type)) { const p = await PDFDocument.create(); await immagineInPdf(p, file); return { byte: await p.save(), campi: [] }; }
+  const orig = await file.arrayBuffer(), pdf = await apriPdf(orig, file.name);
+  let campi = [], toccato = false; const pagine = pdf.getPages();
+  const storta = p => { const b = p.getCropBox(), m = p.getMediaBox(); return p.getRotation().angle % 360 !== 0 || b.x !== 0 || b.y !== 0 || b.width !== m.width || b.height !== m.height; };
+  const daRaddrizzare = pagine.some(storta);
+  let modulo = []; try { modulo = pdf.getForm().getFields(); } catch (e) {}
+  if (modulo.length) {
+    if (!daRaddrizzare) campi = campiDaModulo(pdf, modulo, pagine);
+    try { pdf.getForm().flatten(); toccato = true; }
+    catch (e) { // moduli malformati: tolgo i riquadri interattivi e tengo la pagina
+      pagine.forEach(p => p.node.delete(PDFLib.PDFName.of("Annots"))); pdf.catalog.delete(PDFLib.PDFName.of("AcroForm")); toccato = true;
+    }
+  }
+  if (daRaddrizzare) {
+    const nuovo = await PDFDocument.create();
+    for (const p of pagine) {
+      const b = p.getCropBox(), g = ((p.getRotation().angle % 360) + 360) % 360, w = b.width, h = b.height;
+      if (!p.node.Contents()) { nuovo.addPage(g % 180 ? [h, w] : [w, h]); continue; }
+      const e = await nuovo.embedPage(p, { left: b.x, bottom: b.y, right: b.x + w, top: b.y + h });
+      const q = nuovo.addPage(g % 180 ? [h, w] : [w, h]);
+      const pos = { 0: { x: 0, y: 0 }, 90: { x: 0, y: w }, 180: { x: w, y: h }, 270: { x: h, y: 0 } }[g] || { x: 0, y: 0 };
+      q.drawPage(e, { ...pos, width: w, height: h, rotate: degrees(-g) });
+    }
+    return { byte: await nuovo.save(), campi };
+  }
+  return { byte: toccato ? await pdf.save() : new Uint8Array(orig), campi };
+}
+const nuovoCampo = (tipo, p, x, y, w, h, altro) => ({ id: uid().slice(0, 12), tipo, p, x, y, w, h, corpo: 11, obbligatorio: tipo === "dato" || tipo === "firma" || tipo === "testo", ...altro });
+function campiDaModulo(pdf, modulo, pagine) {
+  const out = [];
+  for (const f of modulo) {
+    const nome = f.getName(), et = nome.split(".").pop().replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_\-]+/g, " ").trim();
+    let widgets = []; try { widgets = f.acroField.getWidgets(); } catch (e) {}
+    for (const w of widgets) {
+      const r = w.getRectangle(); if (!r.width || !r.height) continue;
+      const rif = w.P(); let i = pagine.findIndex(p => p.ref === rif);
+      if (i < 0) i = pagine.findIndex(p => { const a = p.node.Annots(); if (!a) return false; for (let k = 0; k < a.size(); k++) if (a.lookup(k) === w.dict) return true; return false; });
+      if (i < 0) continue;
+      const H = pagine[i].getHeight(), g = [i, r.x, H - r.y - r.height, r.width, r.height];
+      if (f instanceof PDFLib.PDFCheckBox || f instanceof PDFLib.PDFRadioGroup) out.push(nuovoCampo("spunta", ...g, { etichetta: et, corpo: Math.max(8, Math.min(14, r.height)) }));
+      else if (f instanceof PDFLib.PDFSignature || /firma|signature/i.test(et)) out.push(nuovoCampo("firma", ...g, { etichetta: et }));
+      else if (f instanceof PDFLib.PDFButton) continue;
+      else {
+        const k = riconosci(et), corpo = Math.max(7, Math.min(11, r.height * .7));
+        out.push(k ? nuovoCampo("dato", ...g, { chiave: k, corpo }) : /^data$/i.test(et) ? nuovoCampo("data", ...g, { corpo }) : nuovoCampo("testo", ...g, { etichetta: et, corpo, obbligatorio: false }));
+      }
+    }
+  }
+  return out;
+}
+
+const misura = (() => { const x = document.createElement("canvas").getContext("2d"); return (t, corpo) => { x.font = "100px Arial, Helvetica, 'Liberation Sans', sans-serif"; return x.measureText(t).width * corpo / 100; }; })();
+/* Legge il testo del PDF e cerca puntini, righe ed etichette da compilare */
+async function trovaCampi(fileId) {
+  const pdf = await pdfAperto(fileId), out = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const pag = await pdf.getPage(n), vp = pag.getViewport({ scale: 1 }), cont = await pag.getTextContent();
+    const righe = [];
+    for (const it of cont.items) {
+      if (!it.str || !it.str.length) continue;
+      const base = vp.height - it.transform[5], x = it.transform[4], alt = Math.hypot(it.transform[2], it.transform[3]) || 10;
+      if (Math.abs(it.transform[1]) > .1) continue;
+      let r = righe.find(r => Math.abs(r.base - base) < 3); if (!r) righe.push(r = { base, pezzi: [], alt });
+      r.pezzi.push({ t: it.str, x, w: it.width, alt }); if (it.str.trim()) r.alt = alt;
+    }
+    righe.sort((a, b) => a.base - b.base);
+    for (const r of righe) {
+      r.pezzi.sort((a, b) => a.x - b.x); r.s = ""; r.pos = []; let fine = null;
+      for (const p of r.pezzi) {
+        if (!p.t.trim() && p.w > 14) { continue; }
+        if (fine != null && p.x - fine > 14) { r.s += "\t"; r.pos.push([fine, p.x]); }
+        else if (fine != null && p.x - fine > 1.5 && !/\s$/.test(r.s)) { r.s += " "; r.pos.push([fine, p.x]); }
+        const tot = misura(p.t, 10) || 1; let prima = 0;
+        for (let i = 0; i < p.t.length; i++) { const d = misura(p.t.slice(0, i + 1), 10); r.s += p.t[i]; r.pos.push([p.x + prima / tot * p.w, p.x + d / tot * p.w]); prima = d; }
+        fine = p.x + p.w;
+      }
+    }
+    // Etichette "Firma ..." divise per colonna, così due firme affiancate restano distinte
+    const eFirma = t => /\bfirm[ae]\b/i.test(t) && t.length < 60;
+    const tratti = righe.flatMap((r, ri) => [...r.s.matchAll(/[^\t]+/g)].filter(m => eFirma(m[0].trim())).map(m => ({ r, ri, t: m[0].trim(), x0: r.pos[m.index][0], x1: r.pos[m.index + m[0].length - 1][1], usato: false })));
+    const corpoDi = r => Math.max(8, Math.min(12, r.alt));
+    const mettiFirma = (x, w, base, et) => { out.push(nuovoCampo("firma", n - 1, x, Math.max(0, base - 40), Math.max(90, Math.min(w, 220)), 40, { etichetta: et.replace(/[:\s]+$/, "").slice(0, 50) || "Firma" })); };
+    righe.forEach((r, ri) => {
+      const vuoti = []; const re = /(?:[_.…·‥][ \u00a0]?){4,}|…{2,}|\t/g; let m;
+      while ((m = re.exec(r.s))) { const t = m[0].replace(/\s+$/, "") || m[0]; vuoti.push({ a: m.index, b: m.index + m[0].length, x0: r.pos[m.index][0], x1: r.pos[m.index + t.length - 1][1], tab: m[0] === "\t" }); }
+      if (/:\s*$/.test(r.s) && r.pos.length) { const x0 = r.pos.at(-1)[1]; vuoti.push({ a: r.s.length, b: r.s.length, x0: x0 + 3, x1: Math.min(x0 + 220, vp.width - 40), tab: true }); }
+      let da = 0, ultimo = null;
+      for (const v of vuoti) {
+        const grezza = r.s.slice(da, v.a), et = grezza.replace(/^[\s,;.)]+|[\s:,;]+$/g, ""), w = v.x1 - v.x0;
+        if (v.tab && !/:\s*$/.test(grezza)) { da = v.b; if (!eFirma(et)) ultimo = null; continue; }
+        da = v.b; if (w < 12) continue;
+        const g = [n - 1, v.x0 + 1, r.base - corpoDi(r) - 3.5, w - 2, corpoDi(r) + 4], corpo = corpoDi(r) - 1;
+        if (eFirma(et)) { mettiFirma(v.x0, w, r.base + 3, et); tratti.filter(t => t.r === r && t.x0 <= v.x0 + 2).forEach(t => t.usato = true); continue; }
+        if (!et) {
+          const vicina = tratti.filter(t => !t.usato && Math.abs(t.ri - ri) === 1 && Math.abs(t.r.base - r.base) < 34 && t.x0 < v.x1 && t.x1 > v.x0).sort((a, b) => b.ri - a.ri)[0];
+          if (vicina) { vicina.usato = true; mettiFirma(v.x0, w, r.base + 2, vicina.t); }
+          else if (/\($/.test(grezza.trim())) out.push(nuovoCampo("dato", ...g, { chiave: "provincia", corpo }));
+          continue;
+        }
+        let k = riconosci(et);
+        if (!k && /^il$/i.test(et) && ultimo === "nascita_luogo") k = "nascita_data";
+        if (!k && /^\($/.test(et)) k = "provincia";
+        if (/^n\.?°?$/i.test(et) && ultimo === "indirizzo") continue;
+        if (k) out.push(nuovoCampo("dato", ...g, { chiave: k, corpo }));
+        else if (/^(data|l[iì]|add[iì])$/i.test(et)) out.push(nuovoCampo("data", ...g, { corpo }));
+        else out.push(nuovoCampo("testo", ...g, { etichetta: et.split(/\s+/).slice(-6).join(" "), corpo, obbligatorio: false }));
+        ultimo = k;
+      }
+    });
+    // "Firma" senza riga accanto: di solito si firma nello spazio sotto
+    for (const t of tratti) if (!t.usato && /^firm[ae]\b/i.test(t.t)) mettiFirma(t.x0, 170, Math.min(vp.height, t.r.base + 44), t.t);
+    for (const r of righe) for (const m of r.s.matchAll(/[☐□❏❑▢]/g)) {
+      const [a, b] = r.pos[m.index], l = Math.max(8, b - a);
+      out.push(nuovoCampo("spunta", n - 1, a, r.base - l, l, l, { etichetta: r.s.slice(m.index + 1).split(/[☐□❏❑▢\t]/)[0].trim().slice(0, 60) || "Casella", corpo: l }));
+    }
+  }
+  return out;
+}
+
+const aperti = new Map();
+function pdfAperto(fileId) {
+  if (!aperti.has(fileId)) {
+    if (aperti.size > 3) { const [k, v] = aperti.entries().next().value; aperti.delete(k); v.then(p => p.destroy()).catch(() => {}); }
+    const p = leggiFile(fileId).then(b => pdfjsLib.getDocument({ data: b }).promise); p.catch(() => aperti.delete(fileId)); aperti.set(fileId, p);
+  }
+  return aperti.get(fileId);
+}
+
+const da64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), byteDaUrl = u => da64(u.split(",")[1]);
+const in64 = b => { let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
+const multiriga = c => c.h > c.corpo * 2.4;
+function adatta(larg, t, w, corpo) { while (corpo > 5 && larg(t, corpo) > w) corpo -= .25; return corpo; }
+function aCapo(larg, t, w, corpo) {
+  const out = [];
+  for (const par of String(t).split("\n")) { let r = ""; for (const p of par.split(" ")) { const q = r ? r + " " + p : p; if (r && larg(q, corpo) > w) { out.push(r); r = p; } else r = q; } out.push(r); }
+  return out;
+}
+async function scriviTesto(pdf, pag, font, t, x, base, corpo, colore) {
+  let ok = true; try { font.encodeText(t); } catch (e) { ok = false; }
+  if (ok) return pag.drawText(t, { x, y: base, size: corpo, font, color: colore || rgb(.07, .07, .07) });
+  // Lettere fuori dal set standard (ș, č, ł, cirillico...): le inserisco come immagine nitida
+  const s = 6, w = misura(t, corpo) + 4, h = corpo * 1.6, c = el("canvas", { width: Math.ceil(w * s), height: Math.ceil(h * s) }), g = c.getContext("2d");
+  g.scale(s, s); g.font = corpo + "px Arial, Helvetica, 'Liberation Sans', sans-serif"; g.fillStyle = "#111"; g.fillText(t, 0, corpo * 1.15);
+  pag.drawImage(await pdf.embedPng(byteDaUrl(c.toDataURL("image/png"))), { x, y: base - (h - corpo * 1.15), width: c.width / s, height: c.height / s });
+}
+async function componi(doc, { registro } = {}) {
+  const pdf = await PDFDocument.load(await leggiFile(doc.fileId)), font = await pdf.embedFont(StandardFonts.Helvetica), grassetto = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const larg = (t, c) => { try { return font.widthOfTextAtSize(t, c); } catch (e) { return misura(t, c); } };
+  const pagine = pdf.getPages();
+  for (const c of doc.campi) {
+    const pag = pagine[c.p]; if (!pag) continue; const H = pag.getHeight(), giu = H - c.y - c.h;
+    if (c.tipo === "firma") {
+      const f = doc.firme[c.id]; if (!f) continue;
+      const img = await pdf.embedPng(byteDaUrl(f.png)), s = Math.min(c.w / img.width, c.h / img.height);
+      pag.drawImage(img, { x: c.x + (c.w - img.width * s) / 2, y: giu, width: img.width * s, height: img.height * s }); continue;
+    }
+    const t = valore(doc, c).trim(); if (!t) continue;
+    if (c.tipo === "spunta") { const k = Math.min(c.corpo, c.h * 1.2); await scriviTesto(pdf, pag, grassetto, "X", c.x + (c.w - grassetto.widthOfTextAtSize("X", k)) / 2, giu + (c.h - k * .72) / 2, k); continue; }
+    if (multiriga(c)) { const righe = aCapo(larg, t, c.w, c.corpo); for (let i = 0; i < righe.length; i++) await scriviTesto(pdf, pag, font, righe[i], c.x, H - c.y - c.corpo * (.95 + i * 1.15), c.corpo); continue; }
+    const uno = t.replace(/\s*\n\s*/g, " "), k = adatta(larg, uno, c.w, c.corpo);
+    await scriviTesto(pdf, pag, font, uno, c.x, giu + (c.h - k * .72) / 2, k);
+  }
+  if (registro) await paginaRegistro(pdf, doc, font, grassetto, larg);
+  pdf.setTitle(nomeFile(doc), { showInWindowTitleBar: true }); pdf.setProducer("Firma qui");
+  return pdf.save();
+}
+async function paginaRegistro(pdf, doc, font, grassetto, larg) {
+  let pag = pdf.addPage([595.28, 841.89]), y = 770; const grigio = rgb(.33, .38, .44);
+  const riga = async (t, o = {}) => {
+    for (const r of aCapo(larg, t, 480, o.c || 10)) { if (y < 60) { pag = pdf.addPage([595.28, 841.89]); y = 780; } await scriviTesto(pdf, pag, o.g ? grassetto : font, r, 57, y, o.c || 10, o.k); y -= (o.c || 10) * 1.45; }
+    y -= o.dopo || 0;
+  };
+  await riga("Registro di firma", { c: 18, g: true, dopo: 12 });
+  await riga("Documento: " + doc.nome); if (doc.persona) await riga("Intestato a: " + doc.persona);
+  await riga("Codice documento: " + doc.id); await riga("Impronta SHA-256 del file di partenza: " + doc.fileId, { c: 9, dopo: 16 });
+  await riga("Firme raccolte", { c: 12, g: true, dopo: 4 });
+  const modi = { disegno: "tracciata a mano", testo: "scritta con la tastiera", immagine: "inserita da immagine", salvata: "firma salvata del titolare dell'app" };
+  for (const c of doc.campi) { const f = doc.firme[c.id]; if (!f) continue;
+    if (y < 130) { pag = pdf.addPage([595.28, 841.89]); y = 780; }
+    const img = await pdf.embedPng(byteDaUrl(f.png)), s = Math.min(130 / img.width, 36 / img.height);
+    pag.drawImage(img, { x: 57, y: y - 30, width: img.width * s, height: img.height * s }); y -= 44;
+    await riga((c.etichetta || "Firma") + ", pagina " + (c.p + 1) + ", " + modi[f.modo] + (f.distanza ? " a distanza, da link personale" : "") + ", il " + oraIt(f.quando), { dopo: 10 }); }
+  y -= 6; await riga("Eventi", { c: 12, g: true, dopo: 4 });
+  for (const e of doc.eventi) await riga(oraIt(e.q) + "  " + e.t, { c: 9 });
+  y -= 14; await riga("Firma elettronica semplice ai sensi del Regolamento UE 910/2014. Data e ora delle firme sono quelle del dispositivo usato per firmare.", { c: 9, k: grigio });
+}
+/* ===== 4b. Firebase: accesso, sincronizzazione e firma a distanza ===== */
+const FB = {
+  apiKey: "AIzaSyCDVfOV6jjLKf0XzmT0tONXAfHE2WEMM-Q", authDomain: "firma-qui.firebaseapp.com",
+  databaseURL: "https://firma-qui-default-rtdb.europe-west1.firebasedatabase.app", projectId: "firma-qui",
+  storageBucket: "firma-qui.firebasestorage.app", messagingSenderId: "309538224595", appId: "1:309538224595:web:fd1cad495388d1592ad726"
+};
+const SDK = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
+const N = { stato: "carico", utente: null, rif: null, attivo: false, chiusure: [], inviti: new Map(), inCorso: new Set() };
+const TESTI_CONTO = { carico: "Accedi", fuori: "Accedi", sincronizzo: "Sincronizzo", ok: "Sincronizzato", errore: "Non sincronizzato" };
+function statoNuvola(s) { N.stato = s; const c = $("#conto"); if (c) { c.textContent = TESTI_CONTO[s]; c.className = "conto " + s; } }
+const vuole = o => ({ t: o._t, j: JSON.stringify(o) });
+function mandaOnline(tavola, id, v) { if (N.attivo) N.rif.child("dati/" + tavola + "/" + id).set(v).catch(e => { console.error(e); statoNuvola("errore"); }); }
+
+async function avviaNuvola() {
+  try {
+    await libreria(SDK + "app-compat.js"); await Promise.all([libreria(SDK + "auth-compat.js"), libreria(SDK + "database-compat.js")]);
+    firebase.initializeApp(FB);
+    firebase.auth().onAuthStateChanged(u => { u ? collega(u) : scollega(); });
+  } catch (e) { console.warn("Firebase non raggiungibile", e); statoNuvola("fuori"); }
+}
+async function accedi() {
+  if (typeof firebase === "undefined" || !firebase.apps?.length) throw new Avviso("Il collegamento non è ancora pronto. Controlla la connessione e riprova tra poco.");
+  const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+  try { await firebase.auth().signInWithPopup(p); }
+  catch (e) {
+    if (/popup-closed|cancelled-popup/.test(e.code)) return;
+    if (/popup-blocked/.test(e.code)) throw new Avviso("Il browser ha bloccato la finestra di Google. Consenti i popup per questo sito e riprova.");
+    throw new Avviso("Accesso non riuscito. Riprova tra poco. (" + (e.code || e.message) + ")");
+  }
+}
+async function esci() {
+  const r = await finestra("Uscire dall'account?", el("p", {}, "Su un dispositivo condiviso conviene anche svuotare l'app. I dati online restano."), [{ t: "Annulla", v: null }, { t: "Esci e svuota", c: "x", v: "svuota" }, { t: "Esci", c: "p", v: "esci" }]);
+  if (!r) return; scollega(); await firebase.auth().signOut();
+  if (r === "svuota") { db?.close(); await new Promise(ok => { const q = indexedDB.deleteDatabase("firma-qui"); q.onsuccess = q.onerror = q.onblocked = ok; }); location.hash = ""; location.reload(); return; }
+  mostra();
+}
+function scollega() { N.chiusure.forEach(f => f()); N.chiusure = []; N.inviti.clear(); N.attivo = false; N.utente = N.rif = null; statoNuvola("fuori"); if (/impostazioni/.test(location.hash)) mostra(); }
+async function collega(u) {
+  if (N.utente?.uid === u.uid) return;
+  if (S.locale.uid && S.locale.uid !== u.uid && (S.modelli.size || S.persone.size || S.documenti.size)) {
+    await firebase.auth().signOut(); return messaggio("Su questo dispositivo ci sono i dati di un altro account. Esci e svuota l'app prima di cambiare.", true);
+  }
+  N.utente = u; N.rif = firebase.database().ref("utenti/" + u.uid); statoNuvola("sincronizzo");
+  try {
+    for (const t of ["opz", "modelli", "persone", "documenti"]) {
+      const r = N.rif.child("dati/" + t), f = s => ricevi(t, s.key, s.val()).catch(errore), no = () => {};
+      r.on("child_added", f, no); r.on("child_changed", f, no); N.chiusure.push(() => r.off());
+      const online = (await r.once("value")).val() || {}; for (const id in online) await ricevi(t, id, online[id]);
+      const miei = t === "opz" ? (S.opz._t ? [S.opz] : []) : [...S[t].values()];
+      for (const o of miei) if ((o._t || 0) > (online[o.id]?.t || 0) || !online[o.id]) { o._t ||= Date.now(); await r.child(o.id).set(vuole(o)); }
+      for (const k in S.cestino) { const [ct, id] = k.split("/"); if (ct === t && online[id] && !online[id].x && S.cestino[k] > online[id].t) await r.child(id).set({ t: S.cestino[k], x: true }); }
+    }
+    if (N.utente !== u) return;
+    N.attivo = true; S.locale.uid = u.uid; await scriviGrezzo("opz", S.locale);
+    const ind = (await N.rif.child("indice").once("value")).val() || {};
+    for (const id of fileUsati()) if (!ind[id]) { const b = await leggiLocale(id); if (b) await caricaFile(id, b); }
+    statoNuvola("ok"); ascoltaInviti(); rinfresca(true);
+  } catch (e) {
+    console.error(e); if (N.utente !== u) return;
+    if (/permission/i.test(e.code + e.message)) { scollega(); await firebase.auth().signOut(); messaggio("Questo account Google non è abilitato a usare l'archivio online.", true); }
+    else { statoNuvola("errore"); messaggio("Sincronizzazione non riuscita. I dati restano salvati su questo dispositivo.", true); }
+  }
+}
+async function ricevi(t, id, v) {
+  if (!v) return; const qui = t === "opz" ? S.opz : S[t].get(id), mio = Math.max(qui?._t || 0, S.cestino[t + "/" + id] || 0); if (!(v.t > mio)) return;
+  if (v.x) { if (qui) { await togliGrezzo(t, id); } S.cestino[t + "/" + id] = v.t; await scriviGrezzo("opz", { id: "cestino", v: S.cestino }); }
+  else { const n = JSON.parse(v.j); n._t = v.t; if (qui) { for (const k in qui) if (!(k in n)) delete qui[k]; Object.assign(qui, n); } await scriviGrezzo(t, qui || n); if (t === "documenti") ascoltaInviti(); }
+  rinfresca();
+}
+let attesaRinfresco;
+/* Ridisegna la pagina quando arrivano novità, ma mai mentre qualcuno sta scrivendo o firmando */
+function rinfresca(anche) {
+  clearTimeout(attesaRinfresco); attesaRinfresco = setTimeout(() => {
+    const sez = location.hash.split("/")[1] || "documenti", a = document.activeElement;
+    if (!["documenti", "modelli", "persone", "doc"].concat(anche ? ["impostazioni"] : []).includes(sez) || document.querySelector("dialog[open]") || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "checkbox")) return; mostra();
+  }, 250);
+}
+const PEZZO = 4e6;
+async function caricaFile(id, byte) {
+  const s = in64(byte), n = Math.ceil(s.length / PEZZO), r = N.rif.child("file/" + id);
+  for (let i = 0; i < n; i++) await r.child("p/" + i).set(s.slice(i * PEZZO, (i + 1) * PEZZO));
+  await r.child("n").set(n); await N.rif.child("indice/" + id).set(true);
+}
+async function scaricaOnline(id) {
+  const v = (await N.rif.child("file/" + id).once("value")).val(); if (!v?.n) return null;
+  let s = ""; for (let i = 0; i < v.n; i++) s += v.p[i]; const b = da64(s); if (await impronta(b) !== id) return null;
+  await scriviGrezzo("file", { id, byte: b }); return b;
+}
+
+/* --- Link personali: il contenuto è cifrato, la chiave sta solo dentro al link --- */
+const inUrl = b => in64(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), daUrl = s => da64(s.replace(/-/g, "+").replace(/_/g, "/"));
+const aes = k => crypto.subtle.importKey("raw", daUrl(k), "AES-GCM", false, ["encrypt", "decrypt"]);
+async function cifra(k, byte) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aes(k), byte)), o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return in64(o); }
+async function decifra(k, s) { const b = da64(s); return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, await aes(k), b.slice(12))); }
+const cifraDati = (k, o) => cifra(k, new TextEncoder().encode(JSON.stringify(o))), decifraDati = async (k, s) => JSON.parse(new TextDecoder().decode(await decifra(k, s)));
+const linkDi = d => location.origin + location.pathname + "#/f/" + d.invito.id + "/" + d.invito.k;
+const mittente = () => S.opz.mittente || N.utente?.displayName || "Chi ti ha mandato il documento";
+async function creaInvito(d, giorni) {
+  const byte = await leggiFile(d.fileId); if (byte.length > 6.5e6) throw new Avviso("“" + nomeFile(d) + "” supera i 6,5 MB: è troppo pesante per il link.");
+  const id = inUrl(crypto.getRandomValues(new Uint8Array(16))), k = inUrl(crypto.getRandomValues(new Uint8Array(32))), scade = Date.now() + giorni * 864e5;
+  const firme = {}; for (const f in d.firme) firme[f] = { png: d.firme[f].png, modo: d.firme[f].modo, quando: d.firme[f].quando };
+  const corpo = await cifraDati(k, { v: 1, nome: d.nome, persona: d.persona, fileId: d.fileId, campi: d.campi, valori: d.valori, firme, mittente: mittente(), informativa: S.opz.informativa || "", scade });
+  await firebase.database().ref("inviti/" + id).set({ uid: N.utente.uid, creato: firebase.database.ServerValue.TIMESTAMP, scade, corpo, pdf: await cifra(k, byte) });
+  d.invito = { id, k, scade }; d.eventi.push({ q: new Date().toISOString(), t: "Creato il link per la firma a distanza, valido fino al " + dataIt(scade) }); await scrivi("documenti", d); ascoltaInviti();
+}
+async function annullaInvito(d, motivo) {
+  if (!d.invito) return; if (!N.attivo) throw new Avviso("Per annullare il link serve l'accesso con Google.");
+  await firebase.database().ref("inviti/" + d.invito.id).remove(); N.inviti.get(d.invito.id)?.(); N.inviti.delete(d.invito.id); delete d.invito; d.eventi.push({ q: new Date().toISOString(), t: motivo || "Link annullato" }); await scrivi("documenti", d);
+}
+function ascoltaInviti() {
+  if (!N.attivo) return;
+  for (const d of S.documenti.values()) { if (!d.invito || N.inviti.has(d.invito.id)) continue; const id = d.invito.id, r = firebase.database().ref("inviti/" + id + "/risposta");
+    const f = s => { const v = s.val(); if (v) accettaRisposta(d.id, id, v).catch(errore); else if (d.invito?.id === id && d.invito.scade < Date.now()) annullaInvito(d, "Il link è scaduto senza firma").then(() => rinfresca()).catch(console.warn); };
+    r.on("value", f, () => {}); const via = () => r.off("value", f); N.inviti.set(id, via); N.chiusure.push(via); }
+}
+const numero = (x, max) => typeof x === "number" && isFinite(x) ? Math.max(0, Math.min(x, max)) : null;
+async function firmaPulita(f) {
+  if (!f || typeof f.png !== "string" || f.png.length > 3e6 || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(f.png)) return null;
+  try { await createImageBitmap(new Blob([byteDaUrl(f.png)], { type: "image/png" })); } catch (e) { return null; }
+  return { png: f.png, modo: ["disegno", "testo", "immagine"].includes(f.modo) ? f.modo : "disegno", quando: isNaN(Date.parse(f.quando)) ? new Date().toISOString() : new Date(f.quando).toISOString(), distanza: true };
+}
+/* Dalla risposta si accetta solo ciò che chi firma poteva fare: firme, dati lasciati vuoti, aggiunte sul foglio */
+async function fondiRisposta(d, x) {
+  const posto = (c, g) => { if (!g) return; const n = ["x", "y", "w", "h"].map(k => numero(g[k], 5000)); if (n.every(v => v != null) && n[2] >= 8 && n[3] >= 8) [c.x, c.y, c.w, c.h] = n; };
+  for (const c of d.campi) if (c.tipo === "firma" && !c.mia && !d.firme[c.id]) { const f = await firmaPulita(x.firme?.[c.id]); if (f) { d.firme[c.id] = f; posto(c, x.posti?.[c.id]); } }
+  for (const c of d.campi) if (["dato", "testo"].includes(c.tipo) && !d.valori[kv(c)] && typeof x.valori?.[kv(c)] === "string") d.valori[kv(c)] = x.valori[kv(c)].slice(0, 1000);
+  for (const e of (Array.isArray(x.extra) ? x.extra : []).slice(0, 40)) { if (!["firma", "fisso", "data"].includes(e?.tipo) || !Number.isInteger(e.p) || e.p < 0) continue;
+    const c = nuovoCampo(e.tipo, e.p, 0, 0, 100, 20, { extra: true, distanza: true }); posto(c, e); if (e.tipo === "firma") { const f = await firmaPulita(x.firme?.[e.id]); if (!f) continue; c.etichetta = "Firma"; d.firme[c.id] = f; } else if (e.tipo === "fisso") { c.valore = String(e.valore || "").slice(0, 500); c.corpo = numero(e.corpo, 36) || 11; } d.campi.push(c); }
+}
+async function accettaRisposta(docId, invId, r) {
+  const d = S.documenti.get(docId); if (!d || d.invito?.id !== invId || N.inCorso.has(invId)) return; N.inCorso.add(invId);
+  try {
+    let x = null; try { x = await decifraDati(d.invito.k, r.corpo); } catch (e) {}
+    if (!x || x.fileId !== d.fileId) { await annullaInvito(d, "Risposta non leggibile, serve un nuovo link"); messaggio("La risposta per " + nomeFile(d) + " non è leggibile. Manda un nuovo link.", true); return; }
+    const q = new Date(r.quando).toISOString(); await fondiRisposta(d, x); delete d.invito; d.valori.data = dataIt(q); d.eventi.push({ q, t: "Firma a distanza ricevuta tramite link personale" });
+    if (!mancanti(d).length && !firmeMancanti(d).length && Object.keys(d.firme).length) await chiudiDocumento(d); else await scrivi("documenti", d);
+    N.inviti.get(invId)?.(); N.inviti.delete(invId); await firebase.database().ref("inviti/" + invId).remove();
+    messaggio((d.persona || d.nome) + (d.finaleId ? ": firmato, documento chiuso" : ": firmato, ora tocca a te")); rinfresca();
+  } finally { N.inCorso.delete(invId); }
+}
+async function mandaLink(ds) {
+  ds = ds.filter(d => !d.finaleId && stato(d) !== "attesa"); if (!ds.length) throw new Avviso("Nessun documento da mandare: sono già firmati o hanno già un link attivo.");
+  if (!N.attivo) { if (await finestra("Prima serve l'accesso", el("p", {}, "Per ricevere le firme a distanza entra con il tuo account Google. Chi firma non deve registrarsi."), [{ t: "Annulla", v: null }, { t: "Accedi con Google", c: "p", f: async () => { await accedi(); return true; } }])) messaggio("Quando in alto compare Sincronizzato puoi mandare il link"); return; }
+  const s = el("select", {}, [[3, "3 giorni"], [7, "7 giorni"], [14, "14 giorni"], [30, "30 giorni"]].map(([v, t]) => el("option", { value: String(v), selected: v === 7 }, t))), man = ds.filter(d => mancanti(d).length).length;
+  const g = await finestra(ds.length > 1 ? "Crea " + ds.length + " link" : "Crea il link per la firma", el("div", { class: "pila" }, el("p", {}, "Chi apre il link vede il documento, lo firma e te lo rimanda. Ogni link è personale e si usa una volta sola."), man > 0 && el("p", { class: "tenue" }, "I dati che mancano li completa chi firma."), el("label", { class: "c" }, "Valido per", s)), [{ t: "Annulla", v: null }, { t: ds.length > 1 ? "Crea i link" : "Crea il link", c: "p", f: async () => { for (const d of ds) await creaInvito(d, +s.value); return true; } }]);
+  if (g) await mostraLink(ds);
+}
+async function mostraLink(ds) {
+  const testo = d => "Ciao, ti mando il documento “" + d.nome + "” da firmare: " + linkDi(d) + " Il link è personale e scade il " + dataIt(d.invito.scade) + ".";
+  const copiaT = async t => { try { await navigator.clipboard.writeText(t); messaggio("Copiato"); } catch (e) { await finestra("Copia il link", el("textarea", { rows: "4", readOnly: true }, t), [{ t: "Chiudi", c: "p", v: true }]); } };
+  await finestra(ds.length > 1 ? "Link pronti" : "Link pronto", el("div", { class: "pila" }, el("p", { class: "tenue" }, "Manda ogni link solo alla persona giusta: chi lo ha può leggere il documento e firmarlo."), el("div", { class: "elenco" }, ds.map(d => { const mail = S.persone.get(d.personaId)?.dati.email || ""; return el("div", { class: "voce", style: { "grid-template-columns": "minmax(0,1fr)" } }, el("div", { class: "nome" }, d.persona || d.nome), el("div", { class: "riga" }, el("button", { type: "button", class: "b", onclick: () => copiaT(linkDi(d)) }, "Copia il link"), el("a", { class: "b", target: "_blank", rel: "noopener", href: "https://wa.me/?text=" + encodeURIComponent(testo(d)) }, "WhatsApp"), el("a", { class: "b", href: "mailto:" + encodeURIComponent(mail) + "?subject=" + encodeURIComponent("Documento da firmare: " + d.nome) + "&body=" + encodeURIComponent(testo(d)) }, "Email"))); }))), [{ t: "Fatto", c: "p", v: true }], { larga: true }); mostra();
+}
+
+/* --- Pagina di chi firma a distanza: non serve nessun account --- */
+async function vRemota(id) {
+  const k = location.hash.split("/")[3]; $(".testata").hidden = true;
+  const pagina = (t, p) => el("div", { class: "pannello pila", style: { "max-width": "520px", margin: "12vh auto 0" } }, el("span", { class: "marchio", style: { "justify-self": "start" } }, "Firma qui"), el("h1", {}, t), el("p", {}, p));
+  app.replaceChildren(pagina("Apro il documento", "Ci vuole qualche secondo.")); let x, byte;
+  try {
+    const r = await fetch(FB.databaseURL + "/inviti/" + encodeURIComponent(id) + ".json").catch(() => { throw new Avviso("rete"); }), v = r.ok ? await r.json() : null; if (!v?.corpo) throw new Avviso("scaduto");
+    x = await decifraDati(k, v.corpo); byte = await decifra(k, v.pdf); if (await impronta(byte) !== x.fileId) throw new Avviso("scaduto");
+  } catch (e) { return e.message === "rete" ? pagina("Connessione assente", "Controlla internet e ricarica la pagina.") : pagina("Questo link non è valido", "Può essere scaduto, già usato o copiato solo in parte. Chiedi un nuovo link a chi te l'ha mandato."); }
+  memoria.set(x.fileId, { id: x.fileId, byte });
+  const d = { id: "remoto", nome: x.nome, persona: x.persona, fileId: x.fileId, campi: x.campi, valori: x.valori, firme: x.firme, eventi: [], mittente: x.mittente }; for (const f in d.firme) d.firme[f].fissa = true;
+  d.vuoti = new Set(d.campi.filter(c => ["dato", "testo"].includes(c.tipo) && !valore(d, c).trim()).map(kv));
+  d.invia = async () => { const extra = d.campi.filter(c => c.extra), firme = {}, posti = {}, valori = {}; for (const f in d.firme) if (!d.firme[f].fissa) { firme[f] = d.firme[f]; const c = d.campi.find(c => c.id === f); posti[f] = { x: c.x, y: c.y, w: c.w, h: c.h }; } for (const v of d.vuoti) if (d.valori[v]) valori[v] = d.valori[v];
+    const corpo = await cifraDati(k, { v: 1, fileId: d.fileId, firme, posti, valori, extra }); if (corpo.length > 39e5) throw new Avviso("Le firme inserite come immagine sono troppo pesanti. Prova a disegnarle.");
+    const r = await fetch(FB.databaseURL + "/inviti/" + encodeURIComponent(id) + "/risposta.json", { method: "PUT", body: JSON.stringify({ corpo, quando: { ".sv": "timestamp" } }) }).catch(() => { throw new Avviso("Connessione assente. Le firme sono ancora qui: riprova tra poco."); });
+    if (!r.ok) throw new Avviso("Invio rifiutato: il link è scaduto, annullato o già usato. Chiedi un nuovo link."); };
+  await raccogli(d, true);
+  await finestra("Documento da firmare", el("div", { class: "pila" }, el("p", {}, el("strong", {}, x.mittente), " ti chiede di leggere e firmare “" + x.nome + "”."), el("p", { class: "tenue" }, "Le firme tornano solo a chi ti ha mandato il link. Il documento viaggia cifrato e il link scade il " + dataIt(x.scade) + "."), x.informativa && el("details", { open: true }, el("summary", {}, "Informativa sulla privacy"), el("p", { class: "piccolo", style: { "white-space": "pre-wrap", "margin-top": ".5rem" } }, x.informativa))), [{ t: "Leggi il documento", c: "p", v: true }]);
+  if (d.vuoti.size) await completaDati(d); return null;
+}
+async function completaDati(d) {
+  const visti = new Set(), cs = d.campi.filter(c => ["dato", "testo"].includes(c.tipo) && d.vuoti.has(kv(c)) && !visti.has(kv(c)) && visti.add(kv(c))), inp = {};
+  const r = await finestra("Completa i tuoi dati", el("div", { class: "pila" }, cs.map(c => el("label", { class: "c" }, nomeCampo(c) + (c.obbligatorio ? "" : " (facoltativo)"), inp[kv(c)] = el("input", { type: "text", value: d.valori[kv(c)] || "", class: c.obbligatorio && !d.valori[kv(c)] ? "manca" : "" })))), [{ t: "Più tardi", v: null }, { t: "Inserisci nel documento", c: "p", v: true }]);
+  if (r) { for (const v in inp) d.valori[v] = inp[v].value.trim(); d.ridisegna?.(); }
+}
+/* ===== 5. Fogli a schermo ===== */
+let pulizie = [];
+async function visore(fileId, classe) {
+  const pdf = await pdfAperto(fileId), root = el("div", { class: "fogli " + (classe || "") }), pagine = [];
+  const oss = new ResizeObserver(v => v.forEach(e => { const p = pagine.find(p => p.div === e.target); if (p) p.div.style.setProperty("--s", e.contentRect.width / p.w); }));
+  const vede = new IntersectionObserver(v => v.forEach(async e => {
+    if (!e.isIntersecting) return; vede.unobserve(e.target); const p = pagine.find(p => p.div === e.target);
+    try {
+      const scala = Math.min(3, (p.div.clientWidth || 700) * Math.max(1.5, devicePixelRatio || 1) / p.w), vp = p.pag.getViewport({ scale: scala });
+      const c = el("canvas", { width: Math.round(vp.width), height: Math.round(vp.height), "aria-hidden": "true" });
+      await p.pag.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; p.div.prepend(c);
+    } catch (err) { console.warn(err); }
+  }), { rootMargin: "700px" });
+  for (let i = 0; i < pdf.numPages; i++) {
+    const pag = await pdf.getPage(i + 1), vp = pag.getViewport({ scale: 1 }), strato = el("div", { class: "strato" });
+    const div = el("div", { class: "foglio", role: "group", "aria-label": "Pagina " + (i + 1) + " di " + pdf.numPages, style: { "aspect-ratio": vp.width + "/" + vp.height, "--s": 1 } }, strato);
+    pagine.push({ i, pag, div, strato, w: vp.width, h: vp.height }); root.append(div); oss.observe(div); vede.observe(div);
+  }
+  pulizie.push(() => { oss.disconnect(); vede.disconnect(); });
+  const punto = (cx, cy) => { for (const p of pagine) { const r = p.div.getBoundingClientRect(); if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) return { p, x: (cx - r.left) * p.w / r.width, y: (cy - r.top) * p.h / r.height }; } return null; };
+  const centro = () => { let m = null, a = -1; for (const p of pagine) { const r = p.div.getBoundingClientRect(), v = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); if (v > a) { a = v; m = { p, x: p.w / 2, y: ((Math.min(r.bottom, innerHeight) + Math.max(r.top, 60)) / 2 - r.top) * p.h / r.height }; } } return m; };
+  return { root, pagine, punto, centro };
+}
+function posiziona(n, c, p) { n.style.left = c.x / p.w * 100 + "%"; n.style.top = c.y / p.h * 100 + "%"; n.style.width = c.w / p.w * 100 + "%"; n.style.height = c.h / p.h * 100 + "%"; }
+const dentro = (c, p) => { c.w = Math.max(8, Math.min(c.w, p.w)); c.h = Math.max(8, Math.min(c.h, p.h)); c.x = Math.max(0, Math.min(c.x, p.w - c.w)); c.y = Math.max(0, Math.min(c.y, p.h - c.h)); };
+/* Trascina e ridimensiona; un tocco senza movimento vale come clic */
+function trascinabile(n, c, v, { tocco, fine, misura: conManico = true }) {
+  n.classList.add("muovi"); const p = v.pagine[c.p];
+  const avvia = (e, ridim) => {
+    if (e.button) return; e.preventDefault(); e.stopPropagation(); n.focus?.({ preventScroll: true });
+    const s = p.div.getBoundingClientRect().width / p.w, da = { ...c }, x0 = e.clientX, y0 = e.clientY; let mosso = false; const bersaglio = e.currentTarget; bersaglio.setPointerCapture(e.pointerId);
+    const muovi = ev => {
+      const dx = (ev.clientX - x0) / s, dy = (ev.clientY - y0) / s;
+      if (!mosso && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return; mosso = true;
+      if (ridim) { c.w = Math.min(da.w + dx, p.w - c.x); c.h = Math.min(da.h + dy, p.h - c.y); } else { c.x = da.x + dx; c.y = da.y + dy; }
+      dentro(c, p); posiziona(n, c, p);
+    };
+    const su = ev => { bersaglio.removeEventListener("pointermove", muovi); bersaglio.removeEventListener("pointerup", su); bersaglio.removeEventListener("pointercancel", su); if (mosso) fine?.(); else if (ev.type === "pointerup" && !ridim) tocco?.(); };
+    bersaglio.addEventListener("pointermove", muovi); bersaglio.addEventListener("pointerup", su); bersaglio.addEventListener("pointercancel", su);
+  };
+  n.addEventListener("pointerdown", e => avvia(e, false));
+  if (conManico) { const m = el("span", { class: "manico" }); m.addEventListener("pointerdown", e => avvia(e, true)); n.append(m); }
+}
+function testoCampo(n, c, t) {
+  const righe = multiriga(c); n.classList.toggle("righe", righe);
+  const corpo = righe ? c.corpo : adatta(misura, t, c.w, c.corpo);
+  if (c.tipo === "spunta") { n.style.justifyContent = "center"; n.style.fontWeight = "700"; }
+  n.append(el("span", { class: "txt", style: { "--c": corpo } }, t));
+}
+
+/* ===== 6. Navigazione ===== */
+const app = $("#app"); let giro = 0;
+const vai = h => { if (location.hash === h) mostra(); else location.hash = h; };
+async function mostra() {
+  const mio = ++giro; pulizie.forEach(f => f()); pulizie = [];
+  document.querySelectorAll(".modofirma").forEach(n => n.remove()); $(".testata").hidden = false;
+  const [, sez = "documenti", id] = location.hash.split("/");
+  const viste = { documenti: vDocumenti, modelli: vModelli, modello: vEditor, persone: vPersone, compila: vCompila, doc: vDoc, firma: vFirma, f: vRemota, strumenti: vStrumenti, impostazioni: vOpzioni };
+  if (sez !== "f" && !N.avviata) { N.avviata = true; avviaNuvola(); }
+  const voce = { modello: "modelli", compila: "documenti", doc: "documenti", firma: "documenti" }[sez] || sez;
+  document.querySelectorAll("#menu a").forEach(a => a.getAttribute("href") === "#/" + voce ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  try {
+    const n = await (viste[sez] || vDocumenti)(id && decodeURIComponent(id)); if (mio !== giro) return;
+    if (n) { app.replaceChildren(...[!db && sez !== "f" && el("p", { class: "avviso", style: { "margin-bottom": "1.5rem" } }, "In questa finestra i dati non vengono conservati. Vanno persi quando la chiudi."), n].filter(Boolean)); scrollTo(0, 0); }
+  } catch (e) { errore(e); if (mio === giro) app.replaceChildren(el("div", { class: "pannello pila" }, el("h1", {}, "Pagina non disponibile"), el("p", {}, e instanceof Avviso ? e.message : "Qualcosa non ha funzionato."), el("div", {}, el("a", { class: "b p", href: "#/documenti" }, "Torna ai documenti")))); }
+}
+const nonTrovato = cosa => { throw new Avviso(cosa + " non è più su questo dispositivo."); };
+
+/* ===== 7. Documenti ===== */
+let filtro = "tutti", cerca = "", scelti = new Set();
+async function firmaAlVolo() {
+  const [f] = await scegliFile(".pdf,image/*,.doc,.docx"); if (!f) return;
+  const r = await importaDocumento(f), fileId = await salvaFile(r.byte), ora = new Date().toISOString();
+  const d = { id: uid(), nome: f.name.replace(/\.[^.]+$/, ""), modelloId: null, fileId, campi: [], valori: {}, firme: {}, persona: "", personaId: null, eventi: [{ q: ora, t: "Documento caricato" }], creato: ora };
+  await scrivi("documenti", d); vai("#/firma/" + d.id);
+}
+function bDocumento(d) { return { id: d.id, href: d.finaleId || stato(d) === "attesa" ? "#/doc/" + d.id : stato(d) === "firma" ? "#/firma/" + d.id : "#/doc/" + d.id, t: d.finaleId || stato(d) === "attesa" ? "Apri" : stato(d) === "firma" ? "Fai firmare" : "Completa" }; }
+async function pdfDi(d) { return d.finaleId ? leggiFile(d.finaleId) : componi(d); }
+async function eliminaDocumenti(ids) {
+  const firmati = ids.filter(i => S.documenti.get(i)?.finaleId).length;
+  if (!await conferma("Eliminare " + plur(ids.length, "documento", "documenti") + "?", (firmati ? plur(firmati, "è già firmato", "sono già firmati") + ". " : "") + "Spariscono da questo dispositivo e non si possono recuperare.", "Elimina")) return false;
+  for (const i of ids) { const d = S.documenti.get(i); if (d?.invito && N.attivo) await annullaInvito(d); await togli("documenti", i); } await buttaFileOrfani(); ids.forEach(i => scelti.delete(i)); messaggio("Eliminati"); return true;
+}
+function vDocumenti() {
+  if (!S.documenti.size && !S.modelli.size) return vAvvio();
+  const lista = el("div"), sel = el("div");
+  const disegna = () => {
+    [...scelti].forEach(i => S.documenti.has(i) || scelti.delete(i));
+    const q = senzaAccenti(cerca), tutti = [...S.documenti.values()].sort((a, b) => b.creato.localeCompare(a.creato) || a.persona.localeCompare(b.persona));
+    const vis = tutti.filter(d => (filtro === "tutti" || stato(d) === filtro) && senzaAccenti(d.nome + " " + d.persona).includes(q));
+    filtri.replaceChildren(...[["tutti", "Tutti"], ["manca", "Mancano dati"], ["firma", "Da firmare"], ["attesa", "In attesa"], ["ok", "Firmati"]].map(([k, t]) => el("button", { "aria-pressed": String(filtro === k), onclick: () => { filtro = k; scelti.clear(); disegna(); } }, t + " " + (k === "tutti" ? tutti.length : tutti.filter(d => stato(d) === k).length))));
+    lista.replaceChildren(vis.length ? el("div", {}, el("label", { class: "spunta piccolo", style: { padding: "0 1rem .6rem" } }, el("input", { type: "checkbox", checked: vis.every(d => scelti.has(d.id)), onchange: e => { vis.forEach(d => e.target.checked ? scelti.add(d.id) : scelti.delete(d.id)); disegna(); } }), "Seleziona tutti"),
+      el("div", { class: "elenco" }, vis.map(d => { const b = bDocumento(d); return el("div", { class: "voce" },
+        el("input", { type: "checkbox", checked: scelti.has(d.id), "aria-label": "Seleziona " + nomeFile(d), onchange: e => { e.target.checked ? scelti.add(d.id) : scelti.delete(d.id); disegna(); } }),
+        el("div", {}, el("a", { class: "nome", href: "#/doc/" + d.id }, d.persona || d.nome), el("div", { class: "sotto" }, (d.persona ? d.nome + ", " : "") + (d.finaleId ? "firmato il " + oraIt(d.chiuso) : "creato il " + dataIt(d.creato)))),
+        el("span", { class: "stato " + stato(d) }, NOMI_STATO[stato(d)]), el("a", { class: "b az", href: b.href }, b.t)); })))
+      : el("div", { class: "pannello pila" }, el("p", {}, tutti.length ? "Nessun documento corrisponde." : "Ancora nessun documento. Scegli un modello e le persone: i dati si inseriscono da soli."), !tutti.length && el("div", {}, el("a", { class: "b p", href: "#/compila" }, "Compila e fai firmare"))));
+    const ds = [...scelti].map(i => S.documenti.get(i)).filter(Boolean), pronti = ds.filter(d => stato(d) === "firma");
+    sel.replaceChildren(...(ds.length ? [el("div", { class: "selezione" }, el("span", {}, plur(ds.length, "selezionato", "selezionati")),
+      pronti.length > 0 && el("button", { class: "b g", onclick: () => { coda = pronti.slice(1).map(d => d.id); vai("#/firma/" + pronti[0].id); } }, "Firma in sequenza (" + pronti.length + ")"),
+      ds.some(d => ["firma", "manca"].includes(stato(d))) && el("button", { class: "b", onclick: prova(() => mandaLink(ds)) }, "Manda i link"),
+      el("button", { class: "b", onclick: prova(async () => {
+        await libreria(CDN.zip); const z = new JSZip(), nomi = {}; for (const d of ds) { let n = nomeFile(d); nomi[n] = (nomi[n] || 0) + 1; if (nomi[n] > 1) n += " (" + nomi[n] + ")"; z.file(n + ".pdf", await pdfDi(d)); }
+        scarica(await z.generateAsync({ type: "blob" }), "documenti " + oggi().replace(/\//g, "-") + ".zip"); }) }, "Scarica ZIP"),
+      el("button", { class: "b", onclick: prova(async () => { const u = await PDFDocument.create(); for (const d of ds) { const o = await PDFDocument.load(await pdfDi(d)); (await u.copyPages(o, o.getPageIndices())).forEach(p => u.addPage(p)); } scarica(await u.save(), "documenti uniti.pdf"); }) }, "Unico PDF da stampare"),
+      el("button", { class: "b x", onclick: prova(async () => { if (await eliminaDocumenti(ds.map(d => d.id))) disegna(); }) }, "Elimina"))] : []));
+  };
+  const filtri = el("div", { class: "filtri" });
+  const n = el("div", {}, el("div", { class: "intesta" }, el("div", {}, el("h1", {}, "Documenti")), el("div", { class: "riga" }, el("button", { class: "b", onclick: prova(firmaAlVolo) }, "Firma un PDF al volo"), el("a", { class: "b p", href: "#/compila" }, "Compila e fai firmare"))),
+    el("div", { class: "barra" }, filtri, el("input", { type: "search", placeholder: "Cerca", "aria-label": "Cerca nei documenti", value: cerca, oninput: e => { cerca = e.target.value; disegna(); } })), lista, sel);
+  disegna(); return n;
+}
+function vAvvio() {
+  const firma = document.createElementNS("http://www.w3.org/2000/svg", "svg"); firma.setAttribute("viewBox", "0 0 160 54"); firma.setAttribute("aria-hidden", "true");
+  firma.innerHTML = '<path d="M8 40C14 18 22 8 25 12c4 6-10 28-6 30 5 2 12-20 17-20 4 0-4 17 1 17 6 0 8-14 13-14 4 0-3 13 2 13 6 0 9-26 15-32 5-4 4 6-2 18-4 9-5 15 0 14 8-2 10-15 16-15 4 0-2 14 3 13 7 0 9-12 15-12 5 0 0 11 6 11 10 0 20-8 38-12" fill="none" stroke="#1c3faa" stroke-width="2.4" stroke-linecap="round"/>';
+  return el("div", {}, el("div", { class: "avvio" }, el("div", { class: "pila" }, el("h1", {}, "Il modulo si compila da solo. Tu firmi."),
+    el("p", {}, "Carica un modulo una volta sola, indica dove vanno nome, codice fiscale e firma, poi preparalo per una persona o per trenta."),
+    el("div", { class: "riga" }, el("button", { class: "b p", onclick: prova(nuovoModello) }, "Carica un modulo"), el("button", { class: "b", onclick: prova(firmaAlVolo) }, "Firma un PDF al volo")),
+    el("div", {}, el("button", { class: "b t", style: { "padding-left": 0 }, onclick: prova(creaEsempio) }, "Prova con un modulo di esempio")),
+    el("p", { class: "piccolo tenue" }, N.utente ? "Dati e documenti sono sincronizzati con il tuo account." : "Senza accesso, documenti e dati restano solo su questo dispositivo.")),
+    el("div", { class: "scena", "aria-hidden": "true" }, el("strong", {}, "Modulo di adesione"), el("i", {}, "Cognome", el("b", {}, "Rossi")), el("i", {}, "Nome", el("b", {}, "Mario")), el("i", {}, "Nato a", el("b", {}, "Bologna")), el("i", {}, "Residente in", el("b", {}, "Via Garibaldi 12")), el("div", { class: "qui" }, el("span", { class: "linguetta" }, "Firma qui"), firma))));
+}
+
+/* ===== 8. Modelli ed editor ===== */
+async function nuovoModello() {
+  const [f] = await scegliFile(".pdf,image/*,.doc,.docx"); if (!f) return;
+  const r = await importaDocumento(f); await registraModello(f.name.replace(/\.[^.]+$/, ""), r);
+}
+async function registraModello(nome, r) {
+  const fileId = await salvaFile(r.byte), campi = r.campi.length ? r.campi : await trovaCampi(fileId);
+  const m = { id: uid(), nome, fileId, campi, creato: new Date().toISOString() }; await scrivi("modelli", m);
+  messaggio(campi.length ? "Ho trovato " + plur(campi.length, "campo", "campi") + ". Controlla che siano al posto giusto." : "Trascina i campi sul foglio, dove vanno i dati."); vai("#/modello/" + m.id); return m;
+}
+async function creaEsempio() {
+  const pdf = await PDFDocument.create(), f = await pdf.embedFont(StandardFonts.Helvetica), g = await pdf.embedFont(StandardFonts.HelveticaBold), p = pdf.addPage([595.28, 841.89]);
+  const t = (s, x, y, c = 11, k = f) => p.drawText(s, { x, y, size: c, font: k }), pt = n => ".".repeat(n);
+  t("Modulo di adesione", 57, 770, 20, g); t("Associazione di esempio, anno 2027", 57, 750);
+  t("Il/La sottoscritto/a " + pt(100), 57, 700); t("nato/a a " + pt(62) + " il " + pt(46), 57, 674); t("codice fiscale " + pt(108), 57, 648);
+  t("residente a " + pt(62) + " CAP " + pt(24), 57, 622); t("indirizzo " + pt(114), 57, 596); t("telefono " + pt(44) + " email " + pt(62), 57, 570);
+  t("Chiede", 57, 530, 12, g); t("di aderire all'associazione per l'anno in corso, dichiarando di averne letto lo statuto", 57, 508); t("e di condividerne le finalità.", 57, 492);
+  t("Tipo di quota: " + pt(50), 57, 456); t("Autorizza l'uso delle immagini scattate durante le attività", 80, 424); p.drawRectangle({ x: 57, y: 422, width: 11, height: 11, borderWidth: 1, borderColor: rgb(0, 0, 0) });
+  t("Data: " + pt(34), 57, 340); t("Firma del socio", 57, 262, 10); t("_".repeat(30), 57, 280); t("Firma del responsabile", 340, 262, 10); t("_".repeat(30), 340, 280);
+  t("Modulo di prova con dati inventati.", 57, 60, 9);
+  const byte = await pdf.save(), fileId = await salvaFile(byte), campi = await trovaCampi(fileId);
+  campi.push(nuovoCampo("spunta", 0, 57, 841.89 - 433, 11, 11, { etichetta: "Autorizza le immagini", corpo: 12 }));
+  campi.forEach(c => { if (c.etichetta === "Firma del responsabile") c.mia = true; });
+  if (![...S.persone.values()].some(p => p.dati.cf === "RSSMRA85T10A562S")) await scrivi("persone", { id: uid(), dati: { nome: "Mario", cognome: "Rossi", cf: "RSSMRA85T10A562S", nascita_data: "10/12/1985", nascita_luogo: "San Giuliano Terme", indirizzo: "Via Garibaldi 12", cap: "40121", citta: "Bologna", provincia: "BO", telefono: "000 0000000", email: "mario.rossi@example.com" } });
+  const m = { id: uid(), nome: "Modulo di adesione (esempio)", fileId, campi, creato: new Date().toISOString() }; await scrivi("modelli", m);
+  messaggio("Ecco il modulo con i campi già riconosciuti"); vai("#/modello/" + m.id);
+}
+function vModelli() {
+  const ms = [...S.modelli.values()].sort((a, b) => a.nome.localeCompare(b.nome, "it"));
+  return el("div", {}, el("div", { class: "intesta" }, el("div", {}, el("h1", {}, "Modelli"), el("p", {}, "I moduli che usi spesso, con i campi già al loro posto.")), el("button", { class: "b p", onclick: prova(nuovoModello) }, "Carica un modulo")),
+    ms.length ? el("div", { class: "elenco" }, ms.map(m => el("div", { class: "voce", style: { "grid-template-columns": "minmax(0,1fr) auto" } },
+      el("div", {}, el("a", { class: "nome", href: "#/modello/" + m.id }, m.nome), el("div", { class: "sotto" }, plur(m.campi.filter(c => c.tipo !== "firma").length, "campo", "campi") + " e " + plur(m.campi.filter(c => c.tipo === "firma").length, "firma", "firme"))),
+      el("div", { class: "riga" }, el("a", { class: "b", href: "#/compila/" + m.id }, "Compila"), el("button", { class: "b x", onclick: prova(async () => { if (!await conferma("Eliminare “" + m.nome + "”?", "I documenti già creati con questo modello restano.", "Elimina")) return; await togli("modelli", m.id); await buttaFileOrfani(); mostra(); }) }, "Elimina")))))
+      : el("div", { class: "pannello pila" }, el("p", {}, "Nessun modello. Carica un PDF o la foto di un modulo: se ha puntini, righe o campi compilabili li riconosco io."), el("div", {}, el("button", { class: "b", onclick: prova(creaEsempio) }, "Prova con un modulo di esempio"))));
+}
+async function vEditor(id) {
+  const m = S.modelli.get(id) || nonTrovato("Il modello"), v = await visore(m.fileId, "ed"); let sel = null, storia = [], timer;
+  const salva = () => { clearTimeout(timer); timer = setTimeout(prova(() => scrivi("modelli", m)), 250); };
+  pulizie.push(() => { clearTimeout(timer); scrivi("modelli", m).catch(errore); });
+  let ultimo = JSON.stringify(m.campi); const segna = () => { const o = JSON.stringify(m.campi); if (o !== ultimo) { storia.push(ultimo); if (storia.length > 60) storia.shift(); ultimo = o; annulla.disabled = false; salva(); } };
+  const annulla = el("button", { class: "b", disabled: true, onclick: () => { if (!storia.length) return; ultimo = storia.pop(); m.campi = JSON.parse(ultimo); sel = null; annulla.disabled = !storia.length; salva(); disegna(); } }, "Annulla");
+  const pannello = el("div", { class: "pila" });
+  const disegna = () => {
+    v.pagine.forEach(p => p.strato.replaceChildren());
+    for (const c of m.campi) { const p = v.pagine[c.p]; if (!p) continue;
+      const n = el("div", { class: "campo " + c.tipo + (sel === c.id ? " sel" : ""), tabindex: "0", role: "button", "aria-label": nomeCampo(c) }); n.dataset.id = c.id; posiziona(n, c, p);
+      n.append(el("span", { class: "txt", style: { "--c": Math.min(c.corpo, c.h * .8, c.tipo === "spunta" ? c.w : 99) } }, c.tipo === "spunta" ? "X" : nomeCampo(c)));
+      trascinabile(n, c, v, { tocco: () => scegli(c.id), fine: () => { segna(); scegli(c.id); } });
+      n.addEventListener("keydown", e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (d) { e.preventDefault(); c.x += d[0] * (e.shiftKey ? 10 : 1); c.y += d[1] * (e.shiftKey ? 10 : 1); dentro(c, p); posiziona(n, c, p); segna(); }
+        else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); via(c); } else if (e.key === "Enter") scegli(c.id); });
+      p.strato.append(n); }
+    ispeziona();
+  };
+  const scegli = i => { sel = i; disegna(); v.root.querySelector(".campo.sel")?.focus({ preventScroll: true }); };
+  const via = c => { m.campi = m.campi.filter(x => x !== c); sel = null; segna(); disegna(); };
+  const MIS = { firma: [170, 40], spunta: [14, 14], data: [80, 16] };
+  const aggiungi = (tipo, altro, dove) => { dove ||= v.centro(); const [w, h] = MIS[tipo] || [150, 16], c = nuovoCampo(tipo, dove.p.i, dove.x - w / 2, dove.y - h / 2, w, h, altro); dentro(c, dove.p); m.campi.push(c); segna(); scegli(c.id); };
+  const pezzo = (t, tipo, altro, cl) => { let trascinato = false; const b = el("button", { type: "button", class: cl || "", onclick: () => { if (!trascinato) aggiungi(tipo, { ...altro }); trascinato = false; } }, t);
+    b.addEventListener("pointerdown", e => { if (e.pointerType === "touch" || e.button) return; const x0 = e.clientX, y0 = e.clientY; let f = null; trascinato = false;
+      const mv = ev => { if (!f && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 5) document.body.append(f = el("div", { class: "fantasma" }, t)); if (f) { f.style.left = ev.clientX + "px"; f.style.top = ev.clientY + "px"; } };
+      const su = ev => { removeEventListener("pointermove", mv); removeEventListener("pointerup", su); if (f) { f.remove(); trascinato = true; setTimeout(() => trascinato = false, 50); const d = v.punto(ev.clientX, ev.clientY); if (d) aggiungi(tipo, { ...altro }, d); } };
+      addEventListener("pointermove", mv); addEventListener("pointerup", su); });
+    return b; };
+  const ispeziona = () => {
+    const c = m.campi.find(x => x.id === sel);
+    if (!c) { pannello.replaceChildren(el("div", {}, el("h2", {}, "Campi"), el("p", { class: "piccolo tenue" }, "Trascinali sul foglio o toccali per aggiungerli.")),
+      el("div", { class: "pal" }, pezzo("Firma", "firma", { etichetta: "Firma" }, "f"), pezzo("Data di firma", "data"), chiavi().map(([k, t]) => pezzo(t, "dato", { chiave: k })), pezzo("Testo da chiedere", "testo", { etichetta: "Testo" }), pezzo("Testo fisso", "fisso", { valore: "Testo" }), pezzo("Casella con X", "spunta", { etichetta: "Casella" }),
+        el("button", { type: "button", class: "n", onclick: prova(async () => { const k = await nuovoDato(); if (k) aggiungi("dato", { chiave: k }); }) }, "Nuovo dato"))); return; }
+    const cambia = f => e => { f(e.target); segna(); const n = v.root.querySelector('[data-id="' + c.id + '"]'); if (n) { n.setAttribute("aria-label", nomeCampo(c)); const s = n.querySelector(".txt"); s.textContent = c.tipo === "spunta" ? "X" : nomeCampo(c); s.style.setProperty("--c", Math.min(c.corpo, c.h * .8)); } };
+    pannello.replaceChildren(...[el("h2", {}, TIPI[c.tipo] || "Dato della persona"),
+      c.tipo === "dato" && el("label", { class: "c" }, "Dato da inserire", el("select", { onchange: cambia(t => c.chiave = t.value) }, chiavi().map(([k, t]) => el("option", { value: k, selected: k === c.chiave }, t)))),
+      ["testo", "spunta"].includes(c.tipo) && el("label", { class: "c" }, "Domanda da mostrare", el("input", { type: "text", value: c.etichetta || "", oninput: cambia(t => c.etichetta = t.value) })),
+      c.tipo === "fisso" && el("label", { class: "c" }, "Testo", el("input", { type: "text", value: c.valore || "", oninput: cambia(t => c.valore = t.value) })),
+      c.tipo === "firma" && el("label", { class: "c" }, "Chi firma", el("input", { type: "text", value: c.etichetta || "", placeholder: "Firma del genitore", oninput: cambia(t => c.etichetta = t.value) })),
+      c.tipo === "firma" && el("label", { class: "spunta" }, el("input", { type: "checkbox", checked: !!c.mia, onchange: cambia(t => c.mia = t.checked) }), el("span", {}, "Qui firmo io", el("br"), el("small", { class: "tenue" }, "Propone la firma salvata nelle opzioni"))),
+      !["firma", "spunta"].includes(c.tipo) && el("label", { class: "c" }, "Dimensione del testo", el("input", { type: "number", min: 6, max: 36, step: .5, value: String(c.corpo), onchange: cambia(t => { c.corpo = Math.max(6, Math.min(36, +t.value || 11)); t.value = c.corpo; }) })),
+      ["dato", "testo", "firma"].includes(c.tipo) && el("label", { class: "spunta" }, el("input", { type: "checkbox", checked: !!c.obbligatorio, onchange: cambia(t => c.obbligatorio = t.checked) }), "Obbligatorio"),
+      el("div", { class: "riga" }, el("button", { class: "b p", type: "button", onclick: () => { sel = null; disegna(); } }, "Fatto"), el("button", { class: "b", type: "button", onclick: () => { const d = { ...copia(c), id: uid().slice(0, 12), y: c.y + c.h + 6 }; dentro(d, v.pagine[c.p]); m.campi.push(d); segna(); scegli(d.id); } }, "Duplica"), el("button", { class: "b x", type: "button", onclick: () => via(c) }, "Togli"))].filter(Boolean));
+  };
+  v.root.addEventListener("pointerdown", e => { if (sel && !e.target.closest(".campo")) { sel = null; disegna(); } });
+  disegna();
+  return el("div", {}, el("div", { class: "intesta" }, el("label", { class: "c", style: { flex: "1 1 280px", "max-width": "480px" } }, "Nome del modello", el("input", { type: "text", value: m.nome, oninput: e => { m.nome = e.target.value.trim() || "Modello"; salva(); } })),
+    el("div", { class: "riga" }, annulla, el("button", { class: "b", onclick: prova(async () => {
+      if (m.campi.length && !await conferma("Cercare di nuovo i campi?", "I campi trovati prendono il posto di quelli attuali. Puoi tornare indietro con Annulla.", "Cerca")) return;
+      const t = await trovaCampi(m.fileId); if (!t.length) return messaggio("Nessun campo riconosciuto. Se il modulo è una foto o una scansione, trascinali a mano."); m.campi = t; sel = null; segna(); disegna(); messaggio("Trovati " + plur(t.length, "campo", "campi")); }) }, "Trova i campi"), el("a", { class: "b p", href: "#/compila/" + m.id }, "Compila"))),
+    el("div", { class: "banco editor" }, v.root, el("aside", { class: "fianco" }, pannello)));
+}
+
+/* ===== 9. Persone ===== */
+async function modificaPersona(p) {
+  const nuova = !p; p = p || { id: uid(), dati: {} }; const inp = {}; const avvisoCf = el("small", { style: { color: "var(--rosa-testo)" }, hidden: true }, "Il codice fiscale non torna: controlla le lettere.");
+  const campi = chiavi().filter(([k]) => k !== "nomecompleto" || p.dati.nomecompleto);
+  const r = await finestra(nuova ? "Nuova persona" : "Modifica i dati", el("div", { class: "griglia2" }, campi.map(([k, t]) => el("label", { class: "c" }, t, inp[k] = el("input", { type: "text", value: p.dati[k] || "", placeholder: k === "nascita_data" ? "gg/mm/aaaa" : null, oninput: k === "cf" ? e => avvisoCf.hidden = !e.target.value.trim() || cfValido(e.target.value) : null }), k === "cf" && avvisoCf))),
+    [{ t: "Annulla", v: null }, { t: "Salva", c: "p", f: () => { const d = { ...p.dati }; for (const k in inp) { const v = inp[k].value.trim(); if (v) d[k] = k === "cf" ? v.toUpperCase().replace(/\s/g, "") : v; else delete d[k]; } if (!d.nome && !d.cognome && !d.nomecompleto) { inp.nome.classList.add("manca"); inp.nome.focus(); messaggio("Serve almeno un nome", true); return; } return d; } }], { larga: true });
+  if (!r) return null; p.dati = r; await scrivi("persone", p); messaggio("Salvato"); return p;
+}
+async function importaExcel() {
+  const [f] = await scegliFile(".xlsx,.xls,.xlsm,.csv"); if (!f) return 0; await libreria(CDN.xlsx); let wb;
+  try {
+    if (/\.csv$/i.test(f.name)) { const b = await f.arrayBuffer(); let t; try { t = new TextDecoder("utf-8", { fatal: true }).decode(b); } catch (e) { t = new TextDecoder("windows-1252").decode(b); } wb = XLSX.read(t, { type: "string", raw: true }); }
+    else wb = XLSX.read(await f.arrayBuffer(), { cellNF: true });
+  } catch (e) { throw new Avviso("Non riesco a leggere questo file Excel."); }
+  let fo = wb.Sheets[wb.SheetNames[0]]; const leggi = s => XLSX.utils.sheet_to_json(s, { header: 1, raw: false, dateNF: "dd/mm/yyyy", defval: "", blankrows: false });
+  for (const s of wb.SheetNames) if (leggi(wb.Sheets[s]).length > 1) { fo = wb.Sheets[s]; break; }
+  // Le date vengono scritte sempre in formato italiano, qualunque sia il formato della cella
+  for (const k in fo) { const c = fo[k]; if (k[0] !== "!" && c.t === "n" && c.z && XLSX.SSF.is_date(c.z)) { const d = XLSX.SSF.parse_date_code(c.v); if (d && d.y > 1900) c.w = [d.d, d.m].map(n => String(n).padStart(2, "0")).join("/") + "/" + d.y; } }
+  const righe = leggi(fo), ti = righe.findIndex(r => r.filter(x => String(x).trim()).length > 1); if (ti < 0 || righe.length < ti + 2) throw new Avviso("Il foglio deve avere una riga di titoli e almeno una persona.");
+  const testa = righe[ti].map(x => String(x).trim()), corpo = righe.slice(ti + 1).filter(r => r.some(x => String(x).trim())); const sc = [], presi = new Set();
+  const tab = el("table", {}, el("tr", {}, el("th", {}, "Colonna"), el("th", {}, "Esempio"), el("th", {}, "Diventa")), testa.map((t, i) => { if (!t) return null;
+    let k = chiavi().find(c => senzaAccenti(c[1]) === senzaAccenti(t))?.[0] || riconosci(t); if (k && presi.has(k)) k = null; if (k) presi.add(k);
+    sc[i] = el("select", { "aria-label": "Destinazione di " + t }, el("option", { value: "+" }, "Nuovo dato: " + t), el("option", { value: "" }, "Non importare"), chiavi().map(([a, b]) => el("option", { value: a, selected: a === k }, b)));
+    return el("tr", {}, el("td", {}, el("strong", {}, t)), el("td", { class: "tenue" }, String((corpo.find(r => String(r[i] || "").trim()) || [])[i] || "").slice(0, 40)), el("td", {}, sc[i])); }));
+  if (!await finestra("Importa " + plur(corpo.length, "persona", "persone"), el("div", { class: "pila" }, el("p", { class: "tenue" }, "Controlla dove finisce ogni colonna. Chi è già presente viene aggiornato, non duplicato."), tab), [{ t: "Annulla", v: false }, { t: "Importa", c: "p", v: true }], { larga: true })) return 0;
+  const dest = []; for (let i = 0; i < sc.length; i++) if (sc[i]) dest[i] = sc[i].value === "+" ? await nuovoDato(testa[i]) : sc[i].value;
+  const id1 = d => d.cf ? "cf" + d.cf : null, id2 = d => senzaAccenti([d.nome, d.cognome, d.nomecompleto, d.nascita_data].map(x => x || "").join("|")); let nuovi = 0, agg = 0; const importati = [];
+  for (const r of corpo) { const d = {}; dest.forEach((k, i) => { const v = String(r[i] ?? "").trim(); if (k && v) d[k] = k === "cf" ? v.toUpperCase().replace(/\s/g, "") : v; }); if (!d.nome && !d.cognome && !d.nomecompleto) continue;
+    const gia = [...S.persone.values()].find(p => id1(d) && id1(p.dati) ? id1(d) === id1(p.dati) : id2(p.dati) === id2(d));
+    if (gia) { Object.assign(gia.dati, d); await scrivi("persone", gia); agg++; importati.push(gia.id); } else { const p = { id: uid(), dati: d }; await scrivi("persone", p); nuovi++; importati.push(p.id); } }
+  if (!importati.length) throw new Avviso("Nessuna persona importata: manca la colonna con il nome.");
+  messaggio(plur(nuovi, "persona aggiunta", "persone aggiunte") + ", " + plur(agg, "aggiornata", "aggiornate")); return importati;
+}
+async function excelVuoto() { await libreria(CDN.xlsx); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([chiavi().filter(c => c[0] !== "nomecompleto").map(c => c[1])]), "Persone"); scarica(XLSX.write(wb, { type: "array", bookType: "xlsx" }), "persone.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); }
+function vPersone() {
+  let q = ""; const lista = el("div");
+  const disegna = () => { const ps = persone().filter(p => senzaAccenti(Object.values(p.dati).join(" ") + " " + nomePersona(p)).includes(senzaAccenti(q)));
+    lista.replaceChildren(ps.length ? el("div", { class: "elenco" }, ps.map(p => el("div", { class: "voce", style: { "grid-template-columns": "minmax(0,1fr) auto" } }, el("div", {}, el("div", { class: "nome" }, nomePersona(p)), el("div", { class: "sotto" }, [p.dati.cf, p.dati.nascita_data && "nascita " + p.dati.nascita_data, p.dati.citta].filter(Boolean).join(", ") || "Solo il nome")),
+      el("div", { class: "riga" }, el("button", { class: "b", "aria-label": "Modifica " + nomePersona(p), onclick: prova(async () => { if (await modificaPersona(p)) disegna(); }) }, "Modifica"), el("button", { class: "b x", "aria-label": "Elimina " + nomePersona(p), onclick: prova(async () => { if (await conferma("Eliminare " + nomePersona(p) + "?", "I documenti già creati restano.", "Elimina")) { await togli("persone", p.id); disegna(); } }) }, "Elimina")))))
+      : el("div", { class: "pannello pila" }, el("p", {}, S.persone.size ? "Nessuno corrisponde alla ricerca." : "Aggiungi le persone una alla volta o carica un Excel con una riga per persona."), !S.persone.size && el("div", {}, el("button", { class: "b t", onclick: prova(excelVuoto) }, "Scarica un Excel già intestato")))); };
+  disegna();
+  return el("div", {}, el("div", { class: "intesta" }, el("div", {}, el("h1", {}, "Persone"), el("p", {}, "I dati che l'app inserisce nei moduli.")), el("div", { class: "riga" }, el("button", { class: "b", onclick: prova(async () => { if (await nuovoDato()) messaggio("Dato aggiunto"); }) }, "Nuovo dato"), el("button", { class: "b", onclick: prova(async () => { if (await importaExcel()) disegna(); }) }, "Importa da Excel"), el("button", { class: "b p", onclick: prova(async () => { if (await modificaPersona()) disegna(); }) }, "Aggiungi persona"))),
+    el("div", { class: "barra" }, el("input", { type: "search", placeholder: "Cerca", "aria-label": "Cerca nelle persone", oninput: e => { q = e.target.value; disegna(); } })), lista);
+}
+
+/* ===== 10. Compilazione ===== */
+function vCompila(id) {
+  const ms = [...S.modelli.values()].sort((a, b) => a.nome.localeCompare(b.nome, "it"));
+  if (!ms.length) return el("div", { class: "pannello pila" }, el("h1", {}, "Serve un modello"), el("p", {}, "Carica il modulo da compilare: bastano pochi secondi e poi lo riusi."), el("div", { class: "riga" }, el("button", { class: "b p", onclick: prova(nuovoModello) }, "Carica un modulo"), el("button", { class: "b", onclick: prova(creaEsempio) }, "Prova con un esempio")));
+  let m = S.modelli.get(id) || ms[0], q = ""; const chi = new Set(), comuni = {};
+  const elenco = el("div", { class: "scorri" }), extra = el("div", { class: "pila" }), crea = el("button", { class: "b p", onclick: prova(async () => {
+    const ps = chi.size ? persone().filter(p => chi.has(p.id)) : [null], fatti = [], base = Date.now();
+    for (const p of ps) { const d = { id: uid(), nome: m.nome, modelloId: m.id, fileId: m.fileId, campi: copia(m.campi), valori: { ...comuni }, firme: {}, persona: p ? nomePersona(p) : "", personaId: p?.id || null, creato: new Date(base).toISOString(), eventi: [{ q: new Date(base).toISOString(), t: p ? "Compilato con i dati di " + nomePersona(p) : "Documento creato" }] };
+      if (p) for (const c of d.campi) if (c.tipo === "dato") d.valori[kv(c)] = dato(p, c.chiave); await scrivi("documenti", d); fatti.push(d); }
+    if (fatti.length === 1) return vai("#/doc/" + fatti[0].id); filtro = "tutti"; cerca = ""; scelti = new Set(fatti.map(d => d.id)); messaggio(fatti.length + " documenti pronti"); vai("#/documenti"); }) });
+  const conta = () => crea.textContent = chi.size > 1 ? "Crea " + chi.size + " documenti" : "Crea il documento";
+  const disPersone = () => { const ps = persone().filter(p => senzaAccenti(nomePersona(p) + " " + (p.dati.cf || "")).includes(senzaAccenti(q)));
+    elenco.replaceChildren(...(ps.length ? [ps.length > 1 && el("label", {}, el("input", { type: "checkbox", checked: ps.every(p => chi.has(p.id)), onchange: e => { ps.forEach(p => e.target.checked ? chi.add(p.id) : chi.delete(p.id)); disPersone(); } }), el("strong", {}, "Tutti")), ...ps.map(p => { const man = [...new Set(m.campi.filter(c => c.tipo === "dato" && c.obbligatorio && !dato(p, c.chiave)).map(c => nomeChiave(c.chiave)))]; return el("label", {}, el("input", { type: "checkbox", checked: chi.has(p.id), onchange: e => { e.target.checked ? chi.add(p.id) : chi.delete(p.id); disPersone(); } }), el("span", {}, nomePersona(p), man.length > 0 && el("span", { class: "sotto piccolo tenue" }, " (manca " + man.join(", ").toLowerCase() + ")"))); })].filter(Boolean) : [el("p", { style: { padding: ".8rem" }, class: "tenue" }, S.persone.size ? "Nessuno corrisponde." : "Nessuna persona salvata. Aggiungila, importa un Excel oppure compila a mano nel passaggio dopo.")])); conta(); };
+  const disExtra = () => { for (const k in comuni) delete comuni[k]; const visti = new Set(), cs = m.campi.filter(c => ["testo", "spunta"].includes(c.tipo) && !visti.has(kv(c)) && visti.add(kv(c)));
+    extra.replaceChildren(...(cs.length ? cs.map(c => { const k = kv(c); if (c.tipo === "spunta") return el("label", { class: "spunta" }, el("input", { type: "checkbox", onchange: e => comuni[k] = e.target.checked }), nomeCampo(c)); if (/^luogo$/i.test(c.etichetta || "")) comuni[k] = S.opz.luogo || ""; return el("label", { class: "c" }, nomeCampo(c), el("input", { type: "text", value: comuni[k] || "", oninput: e => comuni[k] = e.target.value })); }) : [el("p", { class: "tenue" }, "Questo modulo non chiede altro.")])); };
+  disPersone(); disExtra();
+  return el("div", { style: { "max-width": "760px" } }, el("div", { class: "intesta" }, el("h1", {}, "Compila e fai firmare")), el("div", { class: "pila" },
+    el("section", { class: "passo" }, el("h2", {}, "1. Quale modulo"), el("select", { "aria-label": "Modulo", onchange: e => { m = S.modelli.get(e.target.value); disPersone(); disExtra(); } }, ms.map(x => el("option", { value: x.id, selected: x === m }, x.nome)))),
+    el("section", { class: "passo" }, el("h2", {}, "2. Per chi"), el("div", { class: "barra", style: { margin: 0 } }, el("input", { type: "search", placeholder: "Cerca", "aria-label": "Cerca persone", oninput: e => { q = e.target.value; disPersone(); } }), el("button", { class: "b", onclick: prova(async () => { const p = await modificaPersona(); if (p) { chi.add(p.id); disPersone(); } }) }, "Aggiungi persona"), el("button", { class: "b", onclick: prova(async () => { const r = await importaExcel(); if (r) { r.forEach(i => chi.add(i)); disPersone(); } }) }, "Importa da Excel")), elenco),
+    el("section", { class: "passo" }, el("h2", {}, "3. Dati uguali per tutti"), el("p", { class: "tenue piccolo" }, "Quello che lasci vuoto si può completare documento per documento."), extra), el("div", {}, crea)));
+}
+
+/* ===== 11. Scheda del documento ===== */
+function disegnaDoc(doc, v, { firma, extra } = {}) {
+  v.pagine.forEach(p => p.strato.replaceChildren());
+  for (const c of doc.campi) { const p = v.pagine[c.p]; if (!p) continue; const n = el("div", { class: "campo " + c.tipo }); n.dataset.id = c.id; posiziona(n, c, p);
+    if (c.tipo === "firma") { const f = doc.firme[c.id]; if (f) n.append(el("img", { src: f.png, alt: c.etichetta || "Firma" })); else { n.classList.add("dafirmare"); n.append(el("span", { class: "linguetta" }, "Firma qui")); } firma?.(n, c, f); }
+    else { const t = valore(doc, c); if (t.trim()) testoCampo(n, c, t); else if (c.obbligatorio && ["dato", "testo"].includes(c.tipo)) { n.classList.add("vuoto"); testoCampo(n, c, nomeCampo(c)); } if (c.extra) extra?.(n, c); }
+    p.strato.append(n); }
+}
+async function condividi(byte, nome) {
+  const f = new File([byte], nome, { type: "application/pdf" });
+  if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], title: nome }); } catch (e) { if (e.name !== "AbortError") scarica(byte, nome); } } else { scarica(byte, nome); messaggio("Scaricato: ora puoi allegarlo dove vuoi"); }
+}
+async function vDoc(id) {
+  const d = S.documenti.get(id) || nonTrovato("Il documento"), v = await visore(d.finaleId || d.fileId), fianco = el("aside", { class: "fianco" });
+  const titolo = el("div", {}, el("span", { class: "stato", style: { display: "inline-block" } }), el("h1", { style: { "margin-top": ".6rem" } }, d.persona || d.nome), d.persona && el("p", {}, d.nome));
+  const agg = () => { const s = stato(d), b = titolo.firstChild; b.className = "stato " + s; b.textContent = NOMI_STATO[s]; }; agg();
+  const elimina = el("button", { class: "b x", onclick: prova(async () => { if (await eliminaDocumenti([d.id])) vai("#/documenti"); }) }, "Elimina");
+  const eventi = el("details", {}, el("summary", {}, "Cronologia"), el("ul", { class: "eventi", style: { "margin-top": ".6rem" } }, d.eventi.map(e => el("li", {}, el("span", { class: "tenue" }, oraIt(e.q)), el("br"), e.t))));
+  if (d.finaleId) {
+    fianco.append(el("h2", {}, "Documento firmato"), el("p", { class: "tenue" }, "Chiuso il " + oraIt(d.chiuso) + "."), el("button", { class: "b p", onclick: prova(async () => scarica(await leggiFile(d.finaleId), nomeFile(d) + ".pdf")) }, "Scarica il PDF"), el("button", { class: "b", onclick: prova(async () => condividi(await leggiFile(d.finaleId), nomeFile(d) + ".pdf")) }, "Condividi"),
+      el("details", {}, el("summary", {}, "Impronta del file"), el("p", { class: "piccolo tenue", style: { margin: ".5rem 0" } }, "Se il PDF viene modificato, l'impronta cambia. Puoi controllarlo in Strumenti."), el("p", { class: "impronta" }, d.finaleId)), eventi, elimina);
+  } else if (stato(d) === "attesa") {
+    fianco.append(el("h2", {}, "In attesa della firma"), el("p", { class: "tenue" }, "Il link è valido fino al " + oraIt(d.invito.scade) + ". Quando la persona firma, il documento si aggiorna da solo."), el("button", { class: "b p", onclick: prova(() => mostraLink([d])) }, "Manda di nuovo il link"),
+      el("button", { class: "b", onclick: prova(async () => { if (await conferma("Annullare il link?", "Chi lo ha ricevuto non potrà più aprirlo. Potrai cambiare i dati e crearne uno nuovo.", "Annulla il link")) { await annullaInvito(d); mostra(); } }) }, "Annulla il link"), eventi, elimina); disegnaDoc(d, v);
+  } else {
+    let t; const salva = () => { clearTimeout(t); t = setTimeout(prova(() => scrivi("documenti", d)), 250); }; pulizie.push(() => { clearTimeout(t); if (S.documenti.has(d.id)) scrivi("documenti", d).catch(errore); });
+    const visti = new Set(), cs = d.campi.filter(c => ["dato", "testo", "spunta"].includes(c.tipo) && !visti.has(kv(c)) && visti.add(kv(c)));
+    const vaiF = el("a", { class: "b g", href: "#/firma/" + d.id }, "Firma su questo dispositivo"), dis = () => { disegnaDoc(d, v); agg(); vaiF.classList.toggle("p", false); avv.textContent = mancanti(d).length ? "Mancano: " + [...new Set(mancanti(d).map(nomeCampo))].join(", ") + "." : ""; avv.hidden = !avv.textContent; };
+    const avv = el("p", { class: "piccolo", style: { color: "var(--rosa-testo)" } });
+    const aggDoc = c => e => { const k = kv(c); if (Object.keys(d.firme).length) { d.firme = {}; d.eventi.push({ q: new Date().toISOString(), t: "Dati cambiati: firme precedenti tolte" }); messaggio("Hai cambiato i dati: le firme già messe sono state tolte"); }
+      d.valori[k] = c.tipo === "spunta" ? e.target.checked : e.target.value; if (!d.modificato) { d.modificato = true; d.eventi.push({ q: new Date().toISOString(), t: "Dati modificati a mano" }); } if (c.tipo !== "spunta") e.target.classList.toggle("manca", !!c.obbligatorio && !e.target.value.trim()); salva(); dis(); };
+    fianco.append(el("h2", {}, "Dati"), ...(cs.length ? cs.map(c => c.tipo === "spunta" ? el("label", { class: "spunta" }, el("input", { type: "checkbox", checked: !!d.valori[kv(c)], onchange: aggDoc(c) }), nomeCampo(c)) : el("label", { class: "c" }, nomeCampo(c), el(multiriga(c) ? "textarea" : "input", { type: multiriga(c) ? null : "text", value: d.valori[kv(c)] || "", class: c.obbligatorio && !valore(d, c).trim() ? "manca" : "", oninput: aggDoc(c) }))) : [el("p", { class: "tenue" }, "Nessun dato da compilare.")]),
+      ...(d.personaId && S.persone.has(d.personaId) ? [el("button", { class: "b t", onclick: prova(async () => { const p = S.persone.get(d.personaId); for (const c of cs) if (c.tipo === "dato" && c.chiave !== "nomecompleto" && (d.valori[kv(c)] || "").trim()) p.dati[c.chiave] = d.valori[kv(c)].trim(); await scrivi("persone", p); messaggio("Dati salvati in Persone"); }) }, "Salva questi dati in Persone")] : []),
+      el("hr", { class: "sep" }), avv, vaiF, el("button", { class: "b", onclick: prova(() => mandaLink([d])) }, "Manda il link per firmare"), el("button", { class: "b", onclick: prova(async () => scarica(await componi(d), nomeFile(d) + " da firmare.pdf")) }, "Scarica senza firma"), eventi, elimina); dis();
+  }
+  return el("div", {}, el("div", { class: "intesta" }, titolo), el("div", { class: "banco" }, v.root, fianco));
+}
+
+/* ===== 12. Raccolta della firma ===== */
+let coda = [];
+function ritaglia(c) {
+  const x = c.getContext("2d"), { width: w, height: h } = c, d = x.getImageData(0, 0, w, h).data; let a = w, b = h, r = -1, g = -1;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 12) { if (i < a) a = i; if (i > r) r = i; if (j < b) b = j; if (j > g) g = j; }
+  if (r < 0) return null; const m = 4, W = r - a + 1 + m * 2, H = g - b + 1 + m * 2, f = Math.min(1, 1000 / W), o = el("canvas", { width: Math.ceil(W * f), height: Math.ceil(H * f) }); o.getContext("2d").drawImage(c, a - m, b - m, W, H, 0, 0, o.width, o.height); return o.toDataURL("image/png");
+}
+function chiediFirma({ titolo = "Firma", precedente, salvata } = {}) {
+  let modo = "disegno", tratti = [], immagine = null, disegnaTutto = () => {}; const INCH = "#14307f";
+  const tela = el("canvas", { "aria-label": "Area per firmare" }), lav = el("div", { class: "lavagna" }, tela), testo = el("input", { type: "text", placeholder: "Nome e cognome", "aria-label": "Nome da scrivere come firma" }), ant = el("div", { class: "anteprima" }), corpo = el("div", { class: "pila stretta" }), modi = el("div", { class: "modi" });
+  const scritta = async () => { const t = testo.value.trim(); if (!t) return null; try { await document.fonts.load("120px Caveat", t); } catch (e) {} const c = el("canvas", { width: 1600, height: 260 }), x = c.getContext("2d"); let k = 150; x.font = k + "px Caveat, cursive"; while (x.measureText(t).width > 1540 && k > 40) x.font = (k -= 5) + "px Caveat, cursive"; x.fillStyle = INCH; x.fillText(t, 20, 170); return ritaglia(c); };
+  const attiva = m => { modo = m; modi.replaceChildren(...[["disegno", "Disegna"], ["testo", "Scrivi"], ["immagine", "Immagine"]].map(([k, t]) => el("button", { type: "button", "aria-pressed": String(k === m), onclick: () => attiva(k) }, t)));
+    if (m === "disegno") { corpo.replaceChildren(lav, el("div", { class: "riga" }, el("button", { type: "button", class: "b t", onclick: () => { tratti.pop(); disegnaTutto(); } }, "Togli l'ultimo tratto"), el("button", { type: "button", class: "b t", onclick: () => { tratti = []; disegnaTutto(); } }, "Ricomincia"))); requestAnimationFrame(prepara); }
+    else if (m === "testo") { corpo.replaceChildren(testo, ant); aggiorna(); testo.focus(); } else { corpo.replaceChildren(ant, el("button", { type: "button", class: "b", onclick: prova(async () => { const [f] = await scegliFile("image/*"); if (f) { immagine = await firmaDaFoto(f); aggiorna(); } }) }, "Scegli una foto della firma")); aggiorna(); } };
+  const aggiorna = async () => { const u = modo === "testo" ? await scritta() : immagine; ant.replaceChildren(u ? el("img", { src: u, alt: "Anteprima della firma" }) : el("span", { class: "tenue" }, modo === "testo" ? "Scrivi il nome qui sopra" : "Una firma scura su foglio bianco va benissimo")); };
+  testo.addEventListener("input", aggiorna);
+  let larg0 = 0; const prepara = () => { const r = lav.getBoundingClientRect(); if (!r.width) return; const s = Math.max(2, devicePixelRatio || 1); if (larg0 && larg0 !== r.width) { const f = r.width / larg0; tratti.forEach(t => t.forEach(p => { p.x *= f; p.y *= f; })); } larg0 = r.width; tela.width = r.width * s; tela.height = r.height * s; tela.getContext("2d").setTransform(s, 0, 0, s, 0, 0); disegnaTutto(); };
+  disegnaTutto = () => { const x = tela.getContext("2d"); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, tela.width, tela.height); x.restore(); x.strokeStyle = x.fillStyle = INCH; x.lineCap = x.lineJoin = "round";
+    for (const t of tratti) { if (t.length < 2) { x.beginPath(); x.arc(t[0].x, t[0].y, 1.6, 0, 7); x.fill(); continue; } let sp = 2.6;
+      for (let i = 1; i < t.length; i++) { const p = t[i - 1], q = t[i], vel = Math.hypot(q.x - p.x, q.y - p.y) / Math.max(1, q.t - p.t); sp = sp * .75 + Math.max(1.3, 3.4 - vel * 1.1) * .25; const o = t[i - 2] || p; x.lineWidth = sp; x.beginPath(); x.moveTo((o.x + p.x) / 2, (o.y + p.y) / 2); x.quadraticCurveTo(p.x, p.y, (p.x + q.x) / 2, (p.y + q.y) / 2); if (i === t.length - 1) x.lineTo(q.x, q.y); x.stroke(); } } };
+  let attivo = null; const pos = e => { const r = tela.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp }; };
+  tela.addEventListener("pointerdown", e => { if (attivo != null || e.button) return; e.preventDefault(); attivo = e.pointerId; tela.setPointerCapture(attivo); tratti.push([pos(e)]); disegnaTutto(); });
+  tela.addEventListener("pointermove", e => { if (e.pointerId !== attivo) return; const ev = e.getCoalescedEvents?.() || []; (ev.length ? ev : [e]).forEach(k => tratti.at(-1).push(pos(k))); disegnaTutto(); });
+  const su = e => { if (e.pointerId === attivo) attivo = null; }; tela.addEventListener("pointerup", su); tela.addEventListener("pointercancel", su);
+  const oss = new ResizeObserver(() => { if (modo === "disegno" && lav.isConnected && lav.getBoundingClientRect().width !== larg0) prepara(); }); oss.observe(lav); attiva("disegno");
+  return finestra(titolo, chiudi => el("div", { class: "pila stretta" }, (precedente || salvata) && el("div", { class: "riga" }, precedente && el("button", { type: "button", class: "b", onclick: () => chiudi(precedente) }, "Usa la firma di prima"), salvata && el("button", { type: "button", class: "b g", onclick: () => chiudi({ png: salvata, modo: "salvata" }) }, "Usa la mia firma salvata")), modi, corpo),
+    [{ t: "Annulla", v: null }, { t: "Usa questa firma", c: "p", f: async () => { const lung = tratti.reduce((s, t) => s + t.length, 0), png = modo === "disegno" ? (lung > 4 ? ritaglia(tela) : null) : modo === "testo" ? await scritta() : immagine; if (!png) { messaggio(modo === "disegno" ? "Firma nel riquadro prima di continuare" : modo === "testo" ? "Scrivi il nome" : "Scegli un'immagine", true); return; } return { png, modo }; } }], { larga: true }).finally(() => oss.disconnect());
+}
+async function firmaDaFoto(f) {
+  let b; try { b = await createImageBitmap(f, { imageOrientation: "from-image" }); } catch (e) { throw new Avviso("Non riesco a leggere questa immagine."); }
+  const s = Math.min(1, 1200 / Math.max(b.width, b.height)), c = el("canvas", { width: Math.round(b.width * s), height: Math.round(b.height * s) }), x = c.getContext("2d"); x.drawImage(b, 0, 0, c.width, c.height); const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+  // Il foglio diventa trasparente, resta solo l'inchiostro
+  const ist = new Uint32Array(256); for (let i = 0; i < d.length; i += 4) ist[Math.min(d[i], d[i + 1], d[i + 2])]++; let cum = 0, carta = 255; const tot = d.length / 4; for (let i = 0; i < 256; i++) { cum += ist[i]; if (cum > tot * .5) { carta = i; break; } }
+  const su = carta * .82, giu = carta * .5; for (let i = 0; i < d.length; i += 4) { const l = Math.min(d[i], d[i + 1], d[i + 2]), a = l > su ? 0 : l < giu ? 1 : (su - l) / (su - giu); d[i + 3] = Math.round(d[i + 3] * a); } x.putImageData(im, 0, 0); const u = ritaglia(c); if (!u) throw new Avviso("Nell'immagine non vedo una firma."); return u;
+}
+async function chiudiDocumento(d) {
+  const prima = { eventi: copia(d.eventi), data: d.valori.data };
+  try { d.valori.data ||= oggi(); d.chiuso = new Date().toISOString(); d.eventi.push({ q: d.chiuso, t: "Documento completo e chiuso" }); d.finaleId = await salvaFile(await componi(d, { registro: S.opz.registro })); await scrivi("documenti", d); }
+  catch (e) { delete d.finaleId; delete d.chiuso; d.valori.data = prima.data; d.eventi = prima.eventi; throw e; }
+}
+async function vFirma(id) {
+  const d = S.documenti.get(id) || nonTrovato("Il documento"); if (d.finaleId || stato(d) === "attesa") { vai("#/doc/" + id); return null; }
+  return raccogli(d, false);
+}
+async function raccogli(d, remoto) {
+  const qui = location.hash, bloccata = f => f && (f.fissa || f.distanza), distante = !remoto && Object.values(d.firme).some(f => f.distanza), daFare = () => firmeMancanti(d).filter(c => !remoto || !c.mia);
+  const v = await visore(d.fileId); let piazza = null; const usate = {};
+  const salva = remoto ? async () => {} : prova(() => scrivi("documenti", d)), sotto = el("p", { class: "tenue piccolo" }), avviso = el("div", { class: "avviso", hidden: true }), ok = el("input", { type: "checkbox", onchange: () => agg() });
+  const chiudi = el("button", { class: "b p", onclick: prova(async () => {
+    const m = mancanti(d); if (m.length) { messaggio("Mancano dei dati: " + [...new Set(m.map(nomeCampo))].join(", "), true); return remoto ? completaDati(d) : vai("#/doc/" + d.id); }
+    chiudi.disabled = true;
+    try { if (remoto) await d.invia(); else await chiudiDocumento(d); fatto(); } catch (e) { chiudi.disabled = false; throw e; } }) }, remoto ? "Firma e invia" : "Conferma e chiudi");
+  const prossima = el("button", { class: "b g", onclick: () => { const c = daFare()[0]; if (c) v.root.querySelector('[data-id="' + c.id + '"]')?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); } }, "Vai alla prossima firma");
+  const agg = () => { const n = daFare().length, f = Object.values(d.firme).filter(f => !remoto || !f.fissa).length; sotto.textContent = n ? plur(n, "firma da mettere", "firme da mettere") : f ? "Firme complete. Puoi ancora spostarle." : "Aggiungi la firma dove preferisci."; prossima.hidden = !n; chiudi.disabled = !(ok.checked && !n && f); };
+  const firma = async c => { const chi = c.etichetta || "Firma", r = await chiediFirma({ titolo: chi, precedente: usate[chi], salvata: c.mia && !remoto ? S.opz.miaFirma : null }); if (!r) return false; usate[chi] = r; d.firme[c.id] = { ...r, quando: new Date().toISOString() }; d.eventi.push({ q: new Date().toISOString(), t: "Firma inserita: " + chi }); await salva(); disegna(); return true; };
+  const toglie = (n, c) => { const b = el("button", { class: "via", type: "button", "aria-label": "Togli" }, "×"); b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); if (d.firme[c.id]) { delete d.firme[c.id]; d.eventi.push({ q: new Date().toISOString(), t: "Firma tolta: " + (c.etichetta || "Firma") }); } if (c.extra) d.campi = d.campi.filter(x => x !== c); salva(); disegna(); }); n.append(b); };
+  const disegna = () => { disegnaDoc(d, v, {
+      firma: (n, c, f) => { if (bloccata(f)) return; if (remoto && c.mia && !c.extra) { n.classList.remove("dafirmare"); n.replaceChildren(el("span", { class: "txt tenue", style: { "--c": 8 } }, "Qui firma " + d.mittente)); return; } n.tabIndex = 0; n.setAttribute("role", "button"); n.setAttribute("aria-label", (f ? "Rifai: " : "") + (c.etichetta || "Firma")); const apri = prova(() => firma(c)); n.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(); } }); if (f) { n.classList.add("mossa"); trascinabile(n, c, v, { tocco: apri, fine: salva }); toglie(n, c); } else n.addEventListener("click", () => { if (!piazza) apri(); }); },
+      extra: (n, c) => { if (c.distanza) return; n.classList.add("mossa"); trascinabile(n, c, v, { fine: () => { salva(); disegna(); } }); toglie(n, c); } }); agg(); };
+  const metti = (tipo, frase) => { piazza = tipo; avviso.hidden = false; v.root.classList.add("piazza"); avviso.replaceChildren(frase, el("button", { class: "b", onclick: ferma }, "Annulla")); }, ferma = () => { piazza = null; avviso.hidden = true; v.root.classList.remove("piazza"); };
+  v.root.addEventListener("click", prova(async e => { if (!piazza) return; const q = v.punto(e.clientX, e.clientY); if (!q) return; const tipo = piazza; ferma(); let c;
+    if (tipo === "firma") { c = nuovoCampo("firma", q.p.i, q.x - 85, q.y - 30, 170, 45, { etichetta: "Firma", extra: true, mia: true }); dentro(c, q.p); d.campi.push(c); if (!await firma(c)) { d.campi = d.campi.filter(x => x !== c); disegna(); } return; }
+    if (tipo === "testo") { const t = await chiediTesto("Aggiungi testo", "Testo da scrivere sul documento", "", "Aggiungi"); if (!t) return; c = nuovoCampo("fisso", q.p.i, q.x, q.y - 8, Math.min(misura(t, 11) + 6, q.p.w - 20), 16, { valore: t, extra: true }); }
+    else if (tipo === "data") c = nuovoCampo("data", q.p.i, q.x, q.y - 8, 70, 16, { extra: true }); else { c = nuovoCampo("fisso", q.p.i, q.x - 7, q.y - 8, 14, 16, { valore: "X", corpo: 13, extra: true }); }
+    dentro(c, q.p); d.campi.push(c); d.eventi.push({ q: new Date().toISOString(), t: "Aggiunto sul documento: " + (c.tipo === "data" ? "data" : c.valore) }); await salva(); disegna(); }));
+  const corsa = el("div", { class: "corsa" }, v.root), casa = el("div", { class: "modofirma", role: "region", "aria-label": "Firma del documento" }, el("header", {}, el("div", {}, el("h2", {}, remoto ? d.nome : d.persona || d.nome), sotto), prossima, ...(remoto ? [d.vuoti.size > 0 && el("button", { class: "b", onclick: prova(() => completaDati(d)) }, "Completa i dati")] : [el("a", { class: "b", href: "#/doc/" + d.id }, distante ? "Torna alla scheda" : "Correggi i dati"), el("a", { class: "b t", href: "#/documenti", onclick: () => { coda = []; } }, "Esci")])), corsa,
+    el("div", {}, avviso, el("footer", {}, el("div", { class: "riga" }, el("span", { class: "piccolo tenue" }, "Aggiungi:"), el("button", { class: "b", onclick: () => metti("firma", "Tocca il punto del foglio dove vuoi firmare.") }, "Firma"), ...(distante ? [] : [el("button", { class: "b", onclick: () => metti("testo", "Tocca dove vuoi scrivere.") }, "Testo"), el("button", { class: "b", onclick: () => metti("data", "Tocca dove vuoi la data di oggi.") }, "Data"), el("button", { class: "b", onclick: () => metti("croce", "Tocca dove vuoi la X.") }, "X")])), el("label", { class: "spunta" }, ok, "Ho letto il documento e i dati sono corretti"), chiudi)));
+  const fatto = () => { if (remoto) { casa.style.gridTemplateRows = "1fr"; const n = pulisci(d.nome) + " - la mia copia.pdf"; casa.replaceChildren(el("div", { class: "fatto" }, el("span", { class: "stato ok", style: { "justify-self": "start" } }, "Inviato"), el("h1", {}, "Grazie, hai firmato"), el("p", { class: "tenue" }, d.mittente + " riceve ora il documento. Il link non serve più: se vuoi, scarica una copia prima di chiudere la pagina."), el("button", { class: "b p", onclick: prova(async () => scarica(await componi(d), n)) }, "Scarica la mia copia"))); return; }
+    while (coda.length && (!S.documenti.has(coda[0]) || stato(S.documenti.get(coda[0])) !== "firma")) coda.shift(); const pross = coda[0] && S.documenti.get(coda[0]);
+    casa.style.gridTemplateRows = "1fr"; casa.replaceChildren(el("div", { class: "fatto" }, el("span", { class: "stato ok", style: { "justify-self": "start" } }, "Firmato"), el("h1", {}, "Documento chiuso"), el("p", { class: "tenue" }, nomeFile(d)), pross && el("button", { class: "b g", onclick: () => { coda.shift(); vai("#/firma/" + pross.id); } }, "Prossimo: " + (pross.persona || pross.nome)), el("button", { class: "b " + (pross ? "" : "p"), onclick: prova(async () => scarica(await leggiFile(d.finaleId), nomeFile(d) + ".pdf")) }, "Scarica il PDF"), el("button", { class: "b", onclick: prova(async () => condividi(await leggiFile(d.finaleId), nomeFile(d) + ".pdf")) }, "Condividi"), el("a", { class: "b t", href: "#/documenti", onclick: () => { coda = []; } }, "Torna ai documenti"))); };
+  d.ridisegna = remoto ? disegna : undefined; disegna(); if (location.hash !== qui) return null; app.replaceChildren(); document.body.append(casa); return null;
+}
+
+/* ===== 13. Strumenti ===== */
+function intervalli(s, max) { const out = []; for (const p of s.split(/[,;\s]+/).filter(Boolean)) { const m = p.match(/^(\d+)(?:-(\d+))?$/); if (!m) return null; const a = +m[1], b = +(m[2] || m[1]); if (!a || !b || a > max || b > max) return null; for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) out.push(i - 1); } return out; }
+function vStrumenti() {
+  const s = (t, d, b, f) => el("section", {}, el("h2", {}, t), el("p", { class: "tenue" }, d), el("button", { class: "b", onclick: prova(async e => { const k = e.currentTarget; k.disabled = true; try { await f(); } finally { k.disabled = false; } }) }, b)); const base = f => pulisci(f.name.replace(/\.[^.]+$/, ""));
+  return el("div", {}, el("div", { class: "intesta" }, el("div", {}, el("h1", {}, "Strumenti"), el("p", {}, "Qui i file si elaborano sul dispositivo e non vengono inviati a nessuno."))), el("div", { class: "strumenti" },
+    s("Unisci PDF", "Più file in uno solo, in ordine di nome.", "Scegli i PDF", async () => { const fs = (await scegliFile(".pdf", true)).sort((a, b) => a.name.localeCompare(b.name, "it", { numeric: true })); if (!fs.length) return; if (fs.length < 2) throw new Avviso("Scegli almeno due PDF."); const u = await PDFDocument.create(); for (const f of fs) { const o = await apriPdf(await f.arrayBuffer(), f.name); (await u.copyPages(o, o.getPageIndices())).forEach(p => u.addPage(p)); } scarica(await u.save(), base(fs[0]) + " unito.pdf"); messaggio("PDF uniti"); }),
+    s("Estrai pagine", "Tieni solo le pagine che ti servono, anche in un altro ordine.", "Scegli un PDF", async () => { const [f] = await scegliFile(".pdf"); if (!f) return; const o = await apriPdf(await f.arrayBuffer(), f.name), n = o.getPageCount(), t = await chiediTesto("Quali pagine?", "Il file ha " + plur(n, "pagina", "pagine") + ". Scrivi per esempio 1-3, 5", "1", "Estrai"); if (!t) return; const i = intervalli(t, n); if (!i || !i.length) throw new Avviso("Controlla i numeri: le pagine vanno da 1 a " + n + "."); const u = await PDFDocument.create(); (await u.copyPages(o, i)).forEach(p => u.addPage(p)); scarica(await u.save(), base(f) + " estratto.pdf"); messaggio("Pagine estratte"); }),
+    s("Ruota", "Gira tutte le pagine di 90 gradi in senso orario.", "Scegli un PDF", async () => { const [f] = await scegliFile(".pdf"); if (!f) return; const o = await apriPdf(await f.arrayBuffer(), f.name); o.getPages().forEach(p => p.setRotation(degrees((p.getRotation().angle + 90) % 360))); scarica(await o.save(), base(f) + " ruotato.pdf"); messaggio("PDF ruotato"); }),
+    s("Immagini in PDF", "Foto e scansioni diventano un PDF, una per pagina.", "Scegli le immagini", async () => { const fs = await scegliFile("image/*", true); if (!fs.length) return; const u = await PDFDocument.create(); for (const f of fs) await immagineInPdf(u, f); scarica(await u.save(), base(fs[0]) + ".pdf"); messaggio("PDF creato"); }),
+    s("PDF in immagini", "Ogni pagina diventa un JPG.", "Scegli un PDF", async () => { const [f] = await scegliFile(".pdf"); if (!f) return; await libreria(CDN.zip); const p = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise.catch(() => { throw new Avviso("Non riesco ad aprire questo PDF."); }), z = new JSZip(); let primo; for (let i = 1; i <= p.numPages; i++) { const g = await p.getPage(i), vp = g.getViewport({ scale: 2 }), c = el("canvas", { width: vp.width, height: vp.height }); await g.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; primo = await new Promise(r => c.toBlob(r, "image/jpeg", .9)); z.file("pagina " + i + ".jpg", primo); } if (p.numPages === 1) scarica(primo, base(f) + ".jpg"); else scarica(await z.generateAsync({ type: "blob" }), base(f) + " immagini.zip"); p.destroy(); messaggio("Immagini create"); }),
+    s("Verifica un documento", "Controlla se un PDF firmato qui è rimasto identico.", "Scegli il PDF", async () => { const [f] = await scegliFile(".pdf"); if (!f) return; const h = await impronta(await f.arrayBuffer()), d = [...S.documenti.values()].find(x => x.finaleId === h); await finestra(d ? "Il documento è integro" : "Nessuna corrispondenza", el("p", {}, d ? "È identico a “" + nomeFile(d) + "”, chiuso il " + oraIt(d.chiuso) + "." : "Questo file non coincide con nessun documento firmato in questo archivio: può essere stato modificato, oppure firmato altrove."), [{ t: "Chiudi", c: "p", v: true }]); })));
+}
+
+/* ===== 14. Opzioni e copia di sicurezza ===== */
+async function esporta() { const ids = new Set(); S.modelli.forEach(m => ids.add(m.fileId)); S.documenti.forEach(d => { ids.add(d.fileId); if (d.finaleId) ids.add(d.finaleId); }); const file = []; for (const i of ids) file.push({ id: i, b: in64(await leggiFile(i)) });
+  scarica(new Blob([JSON.stringify({ app: "firma-qui", v: 1, opz: S.opz, modelli: [...S.modelli.values()], persone: [...S.persone.values()], documenti: [...S.documenti.values()], file })], { type: "application/json" }), "Firma qui copia " + oggi().replace(/\//g, "-") + ".json"); messaggio("Copia scaricata"); }
+async function importa() { const [f] = await scegliFile(".json"); if (!f) return; let j; try { j = JSON.parse(await f.text()); } catch (e) {} if (j?.app !== "firma-qui") throw new Avviso("Questo file non è una copia di Firma qui."); if (!await conferma("Ripristinare la copia?", plur(j.modelli.length, "modello", "modelli") + ", " + plur(j.persone.length, "persona", "persone") + " e " + plur(j.documenti.length, "documento", "documenti") + ". Si aggiungono a quello che c'è già; se una voce esiste, vale quella della copia.", "Ripristina")) return;
+  for (const x of j.file) { const b = Uint8Array.from(atob(x.b), c => c.charCodeAt(0)); if (await impronta(b) !== x.id) throw new Avviso("La copia è danneggiata: un file non coincide."); await scrivi("file", { id: x.id, byte: b }); } for (const t of ["modelli", "persone", "documenti"]) for (const o of j[t]) await scrivi(t, o);
+  const ex = [...S.opz.campiExtra]; for (const c of j.opz.campiExtra || []) if (!ex.some(e => e.k === c.k)) ex.push(c); await scrivi("opz", { ...S.opz, ...j.opz, campiExtra: ex }); messaggio("Copia ripristinata"); mostra(); }
+function vOpzioni() {
+  const mia = el("div", { class: "pila stretta" }), dis = () => mia.replaceChildren(S.opz.miaFirma ? el("div", { class: "anteprima", style: { height: "130px", "max-width": "360px" } }, el("img", { src: S.opz.miaFirma, alt: "La tua firma" })) : el("p", { class: "tenue" }, "Non hai ancora salvato una firma."), el("div", { class: "riga" }, el("button", { class: "b", onclick: prova(async () => { const r = await chiediFirma({ titolo: "La mia firma" }); if (r) { S.opz.miaFirma = r.png; await scrivi("opz", S.opz); dis(); } }) }, S.opz.miaFirma ? "Cambia" : "Salva la mia firma"), S.opz.miaFirma && el("button", { class: "b x", onclick: prova(async () => { S.opz.miaFirma = null; await scrivi("opz", S.opz); dis(); }) }, "Elimina"))); dis();
+  return el("div", { style: { "max-width": "760px" } }, el("div", { class: "intesta" }, el("h1", {}, "Opzioni")), el("div", { class: "pila" },
+    el("section", { class: "passo" }, el("h2", {}, "Account"), el("p", { class: "tenue" }, N.utente ? "Collegato come " + N.utente.email + ". Trovi modelli, persone e documenti su ogni dispositivo dove entri con questo account." : "Con l'accesso ritrovi tutto su computer e telefono e puoi raccogliere firme a distanza con un link."), el("div", {}, N.utente ? el("button", { class: "b", onclick: prova(esci) }, "Esci") : el("button", { class: "b p", onclick: prova(accedi) }, "Accedi con Google"))),
+    el("section", { class: "passo" }, el("h2", {}, "Firma a distanza"), el("label", { class: "c" }, "Nome mostrato a chi firma", el("input", { type: "text", value: S.opz.mittente || "", placeholder: N.utente?.displayName || "Il tuo nome o quello dell'associazione", onchange: prova(async e => { S.opz.mittente = e.target.value.trim(); await scrivi("opz", S.opz); }) })), el("label", { class: "c" }, "Informativa sulla privacy", el("small", {}, "Compare a chi firma prima del documento: chi tratta i dati, perché e per quanto li conserva."), el("textarea", { rows: "4", onchange: prova(async e => { S.opz.informativa = e.target.value.trim(); await scrivi("opz", S.opz); }) }, S.opz.informativa || ""))),
+    el("section", { class: "passo" }, el("h2", {}, "La mia firma"), el("p", { class: "tenue" }, "Compare solo nei campi segnati “Qui firmo io” e nelle firme aggiunte sul foglio. Chi usa questo dispositivo può vederla."), mia),
+    el("section", { class: "passo" }, el("h2", {}, "Documenti"), el("label", { class: "spunta" }, el("input", { type: "checkbox", checked: S.opz.registro, onchange: prova(async e => { S.opz.registro = e.target.checked; await scrivi("opz", S.opz); }) }), el("span", {}, "Aggiungi il registro di firma", el("br"), el("small", { class: "tenue" }, "Una pagina in fondo al PDF con chi ha firmato e quando"))), el("label", { class: "c" }, "Luogo da proporre", el("input", { type: "text", value: S.opz.luogo || "", onchange: prova(async e => { S.opz.luogo = e.target.value.trim(); await scrivi("opz", S.opz); }) }))),
+    el("section", { class: "passo" }, el("h2", {}, "Copia di sicurezza"), el("p", { class: "tenue" }, (N.utente ? "I dati sono anche online, ma una copia ogni tanto resta utile. Contiene" : "I dati sono solo in questo browser. Scarica una copia ogni tanto: contiene") + " dati personali e firme, quindi conservala in un posto sicuro."), el("div", { class: "riga" }, el("button", { class: "b p", onclick: prova(esporta) }, "Scarica la copia"), el("button", { class: "b", onclick: prova(importa) }, "Ripristina una copia"))),
+    el("section", { class: "passo" }, el("h2", {}, "Svuota l'app"), el("p", { class: "tenue" }, N.utente ? "Elimina modelli, persone, documenti e firme da qui, dall'archivio online e dagli altri dispositivi." : "Elimina modelli, persone, documenti e firme da questo browser."), el("div", {}, el("button", { class: "b x", onclick: prova(async () => { if (!await conferma("Eliminare tutto?", "Modelli, persone, documenti firmati e la tua firma spariscono" + (N.utente ? " anche online e dagli altri dispositivi" : " da questo browser") + " e non si possono recuperare.", "Elimina tutto")) return; for (const d of S.documenti.values()) if (d.invito && N.attivo) await annullaInvito(d); for (const t of ["modelli", "persone", "documenti"]) for (const i of [...S[t].keys()]) await togli(t, i); await buttaFileOrfani(); await scrivi("opz", { id: "opz", campiExtra: [], registro: true, miaFirma: null, luogo: "", _t: S.opz._t }); messaggio("App svuotata"); vai("#/documenti"); }) }, "Elimina tutto")))));
+}
+
+addEventListener("hashchange", mostra);
+apriArchivio().then(mostra);
+</script>
+</body>
+</html>
